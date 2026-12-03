@@ -170,11 +170,19 @@ export function useRoomMessaging({
                 ok?: boolean;
                 turn?: BotTurn;
                 error?: unknown;
+                upstreamStatus?: unknown;
               } | null;
               if (!response.ok || payload?.ok !== true || !payload.turn) {
                 const rawCode =
                   typeof payload?.error === 'string' ? payload.error : 'PROVIDER_ERROR';
-                throw new Error(`${rawCode} [provider=${resolvedProvider}]`);
+                const statusCode =
+                  typeof payload?.upstreamStatus === 'number'
+                    ? payload.upstreamStatus
+                    : !response.ok && response.status >= 500
+                      ? response.status
+                      : undefined;
+                const detail = statusCode ? `${rawCode} (${statusCode})` : rawCode;
+                throw new Error(`${detail} [provider=${resolvedProvider}]`);
               }
               return payload.turn;
             });

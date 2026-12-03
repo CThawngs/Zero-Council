@@ -93,6 +93,7 @@ export type TurnFailureReason =
   | 'missing-key'
   | 'provider-auth'
   | 'rate-limit'
+  | 'provider-unavailable'
   | 'timeout'
   | 'provider-error';
 

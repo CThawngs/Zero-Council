@@ -128,6 +128,8 @@ export const RoomSummaryView: React.FC = () => {
     if (!conclusionError) return null;
     const ux = CHAT_UX_COPY[language];
     const primaryProvider = providerLabel(roster[0]?.provider ?? 'openai');
+    const statusMatch = /\b(401|403|429|500|502|503|504)\b/.exec(conclusionError.message);
+    const statusSuffix = statusMatch ? ` (${statusMatch[1]})` : '';
     switch (conclusionError.reason) {
       case 'missing-key':
         return t.turnMissingApiKeyBody
@@ -135,12 +137,17 @@ export const RoomSummaryView: React.FC = () => {
           .replace('{provider}', primaryProvider);
       case 'timeout':
         return t.conclusionFailedBody.replace('{reason}', ux.failureTimeout);
+      case 'provider-unavailable':
+        return t.conclusionFailedBody.replace(
+          '{reason}',
+          `${ux.failureUnavailable}${statusSuffix || ' (503)'}`
+        );
       case 'rate-limit':
-        return t.conclusionFailedBody.replace('{reason}', ux.failureTransient);
+        return t.conclusionFailedBody.replace('{reason}', ux.failureRateLimit);
       case 'provider-auth':
-        return t.conclusionFailedBody.replace('{reason}', ux.failureFatal);
+        return t.conclusionFailedBody.replace('{reason}', `${ux.failureAuth}${statusSuffix}`);
       default:
-        return t.conclusionFailedBody.replace('{reason}', ux.failureUnknown);
+        return t.conclusionFailedBody.replace('{reason}', `${ux.failureUnknown}${statusSuffix}`);
     }
   })();
 

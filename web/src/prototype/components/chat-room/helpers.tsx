@@ -133,6 +133,9 @@ export const buildTurnFailureCard = (params: {
       'openai'
   );
   const botDisplayName = failedPersona?.name ?? roster[0]?.name ?? 'Bot';
+  const detail = currentRoom.turnError?.detail ?? '';
+  const statusMatch = /\b(401|403|429|500|502|503|504)\b/.exec(detail);
+  const statusSuffix = statusMatch ? ` (${statusMatch[1]})` : '';
   const cardTitle =
     reason === 'missing-key'
       ? t.turnMissingApiKeyTitle
@@ -144,13 +147,24 @@ export const buildTurnFailureCard = (params: {
           .replace('{bot}', botDisplayName)
           .replace('{provider}', failedProvider);
       case 'timeout':
-        return t.turnFailedBody.replace('{reason}', `${failedProvider} ? ${ux.failureTimeout}`);
+        return t.turnUnavailableBody.replace('{reason}', `${failedProvider} — ${ux.failureTimeout}`);
+      case 'provider-unavailable':
+        return t.turnUnavailableBody.replace(
+          '{reason}',
+          `${failedProvider} — ${ux.failureUnavailable}${statusSuffix || ' (503)'}`
+        );
       case 'rate-limit':
-        return t.turnFailedBody.replace('{reason}', `${failedProvider} ? ${ux.failureTransient}`);
+        return t.turnFailedBody.replace('{reason}', `${failedProvider} — ${ux.failureRateLimit}`);
       case 'provider-auth':
-        return t.turnFailedBody.replace('{reason}', `${failedProvider} ? ${ux.failureFatal}`);
+        return t.turnFailedBody.replace(
+          '{reason}',
+          `${failedProvider} — ${ux.failureAuth}${statusSuffix}`
+        );
       default:
-        return t.turnFailedBody.replace('{reason}', `${failedProvider} ? ${ux.failureUnknown}`);
+        return t.turnFailedBody.replace(
+          '{reason}',
+          `${failedProvider} — ${ux.failureUnknown}${statusSuffix}`
+        );
     }
   })();
   return {

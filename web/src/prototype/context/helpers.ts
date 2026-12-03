@@ -130,9 +130,17 @@ export const completeByokTextViaServer = async (
     ok?: boolean;
     text?: unknown;
     error?: unknown;
+    upstreamStatus?: unknown;
   } | null;
   if (!response.ok || payload?.ok !== true || typeof payload.text !== 'string') {
-    throw new Error(typeof payload?.error === 'string' ? payload.error : 'PROVIDER_ERROR');
+    const rawCode = typeof payload?.error === 'string' ? payload.error : 'PROVIDER_ERROR';
+    const statusCode =
+      typeof payload?.upstreamStatus === 'number'
+        ? payload.upstreamStatus
+        : !response.ok && response.status >= 500
+          ? response.status
+          : undefined;
+    throw new Error(statusCode ? `${rawCode} (${statusCode})` : rawCode);
   }
   return payload.text;
 };

@@ -162,7 +162,11 @@ export const runTurn = async ({
       botId,
       ...(providerMatch?.[1] ? { provider: providerMatch[1] } : {}),
       detail,
-      retryable: reason === 'rate-limit' || reason === 'provider-error' || reason === 'timeout',
+      retryable:
+        reason === 'rate-limit' ||
+        reason === 'provider-unavailable' ||
+        reason === 'provider-error' ||
+        reason === 'timeout',
     };
   };
 
