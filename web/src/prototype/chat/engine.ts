@@ -165,6 +165,7 @@ export const runTurn = async ({
       retryable:
         reason === 'rate-limit' ||
         reason === 'provider-unavailable' ||
+        reason === 'network-error' ||
         reason === 'provider-error' ||
         reason === 'timeout',
     };

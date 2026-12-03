@@ -94,6 +94,7 @@ export type TurnFailureReason =
   | 'provider-auth'
   | 'rate-limit'
   | 'provider-unavailable'
+  | 'network-error'
   | 'timeout'
   | 'provider-error';
 

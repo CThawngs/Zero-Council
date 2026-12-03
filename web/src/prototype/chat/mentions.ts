@@ -29,6 +29,7 @@ export interface ChatUxCopy {
   failureTimeout: string;
   failureTransient: string;
   failureUnavailable: string;
+  failureNetwork: string;
   failureRateLimit: string;
   failureAuth: string;
   failureFatal: string;
@@ -73,6 +74,7 @@ export const CHAT_UX_COPY: Record<ChatLanguage, ChatUxCopy> = {
     failureTimeout: 'timed out waiting for provider',
     failureTransient: 'temporary provider error',
     failureUnavailable: 'service temporarily unavailable or overloaded',
+    failureNetwork: 'network connection error',
     failureRateLimit: 'rate limit or quota reached (429)',
     failureAuth: 'API key rejected or lacks model access',
     failureFatal: 'provider request failed',
@@ -114,6 +116,7 @@ export const CHAT_UX_COPY: Record<ChatLanguage, ChatUxCopy> = {
     failureTimeout: 'quá thời gian chờ nhà cung cấp',
     failureTransient: 'lỗi kết nối tạm thời từ nhà cung cấp',
     failureUnavailable: 'dịch vụ tạm thời quá tải hoặc không khả dụng',
+    failureNetwork: 'mất kết nối mạng',
     failureRateLimit: 'vượt giới hạn tần suất hoặc hết hạn mức (429)',
     failureAuth: 'khóa API bị từ chối hoặc không có quyền truy cập mô hình',
     failureFatal: 'yêu cầu tới nhà cung cấp thất bại',

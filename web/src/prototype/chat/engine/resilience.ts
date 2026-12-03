@@ -13,7 +13,9 @@ export interface ClassifiedProviderError {
 }
 
 const extractUpstreamStatus = (detail: string): number | undefined => {
-  const match = /\b(400|401|403|404|408|429|500|502|503|504)\b/.exec(detail);
+  const match = /\b(400|401|402|403|404|408|429|500|502|503|504|520|521|522|524|529)\b/.exec(
+    detail
+  );
   return match ? Number(match[1]) : undefined;
 };
 
@@ -27,7 +29,7 @@ export const classifyProviderHttpError = (
     return { status: 504, code: 'PROVIDER_TIMEOUT', reason: 'timeout' };
   }
   if (
-    !/\b504\b/.test(detail) &&
+    !/\b(504|522|524)\b/.test(detail) &&
     /\b(PROVIDER_TIMEOUT|timed?\s*out|timeout|ETIMEDOUT|TimeoutError|UND_ERR_HEADERS_TIMEOUT|UND_ERR_BODY_TIMEOUT)\b/i.test(
       detail
     )
@@ -54,19 +56,19 @@ export const classifyProviderHttpError = (
     };
   }
   if (
-    /\b(429|PROVIDER_RATE_LIMITED|RATE_LIMITED|rate[_ -]?limit|too many requests|INSUFFICIENT_CREDITS|quota)\b/i.test(
+    /\b(402|429|PROVIDER_RATE_LIMITED|RATE_LIMITED|rate[_ -]?limit|too many requests|INSUFFICIENT_CREDITS|insufficient[_ -]?balance|quota)\b/i.test(
       detail
     )
   ) {
     return {
-      status: 429,
+      status: upstreamStatus === 402 ? 402 : 429,
       code: 'PROVIDER_RATE_LIMITED',
       upstreamStatus: upstreamStatus ?? 429,
       reason: 'rate-limit',
     };
   }
   if (
-    /\b(503|PROVIDER_UNAVAILABLE|service[_ -]?unavailable|overloaded|capacity|temporarily[_ -]?unavailable)\b/i.test(
+    /\b(503|520|521|522|524|529|PROVIDER_UNAVAILABLE|service[_ -]?unavailable|overloaded|overloaded_error|capacity|temporarily[_ -]?unavailable)\b/i.test(
       detail
     )
   ) {
@@ -92,6 +94,13 @@ export const classifyProviderHttpError = (
       upstreamStatus: upstreamStatus ?? 504,
       reason: 'provider-unavailable',
     };
+  }
+  if (
+    /\b(NETWORK_ERROR|Failed to fetch|fetch failed|Load failed|NetworkError|network[_ -]?error|ERR_INTERNET_DISCONNECTED|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ENETUNREACH|EHOSTUNREACH|socket hang up)\b/i.test(
+      detail
+    )
+  ) {
+    return { status: 503, code: 'NETWORK_ERROR', reason: 'network-error' };
   }
   return {
     status: 502,
@@ -123,7 +132,7 @@ export const isClientTimeoutError = (error: unknown, detail: string): boolean =>
 export const isTransient = (error: unknown): boolean => {
   const detail = error instanceof Error ? error.message : String(error);
   if (isClientTimeoutError(error, detail)) return false;
-  return /\b(429|502|503|504|overloaded|service[_ -]?unavailable|PROVIDER_UNAVAILABLE|PROVIDER_BAD_GATEWAY|PROVIDER_GATEWAY_TIMEOUT|PROVIDER_RATE_LIMITED|rate[_ -]?limit|RATE_LIMITED|ECONNRESET|EAI_AGAIN|ECONNABORTED|socket hang up)\b/i.test(
+  return /\b(429|502|503|504|520|521|522|524|529|overloaded|service[_ -]?unavailable|PROVIDER_UNAVAILABLE|PROVIDER_BAD_GATEWAY|PROVIDER_GATEWAY_TIMEOUT|PROVIDER_RATE_LIMITED|NETWORK_ERROR|Failed to fetch|fetch failed|Load failed|NetworkError|rate[_ -]?limit|RATE_LIMITED|ECONNRESET|EAI_AGAIN|ECONNREFUSED|ENOTFOUND|ENETUNREACH|EHOSTUNREACH|ECONNABORTED|socket hang up)\b/i.test(
     detail
   );
 };

@@ -178,7 +178,7 @@ export function useRoomMessaging({
                 const statusCode =
                   typeof payload?.upstreamStatus === 'number'
                     ? payload.upstreamStatus
-                    : !response.ok && response.status >= 500
+                    : !response.ok && (response.status >= 500 || response.status === 429)
                       ? response.status
                       : undefined;
                 const detail = statusCode ? `${rawCode} (${statusCode})` : rawCode;

@@ -137,7 +137,7 @@ export const completeByokTextViaServer = async (
     const statusCode =
       typeof payload?.upstreamStatus === 'number'
         ? payload.upstreamStatus
-        : !response.ok && response.status >= 500
+        : !response.ok && (response.status >= 500 || response.status === 429)
           ? response.status
           : undefined;
     throw new Error(statusCode ? `${rawCode} (${statusCode})` : rawCode);

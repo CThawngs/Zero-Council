@@ -1024,6 +1024,7 @@ export const copyVi = {
   turnFailedTitle: '{bot} không thể phản hồi',
   turnFailedBody: 'Yêu cầu thất bại ({reason}). Kiểm tra khóa API, quyền truy cập mô hình hoặc hạn mức tín dụng rồi thử lại.',
   turnUnavailableBody: 'Yêu cầu thất bại ({reason}). Nhà cung cấp AI đang tạm thời quá tải hoặc gián đoạn — vui lòng đợi một lát rồi thử lại.',
+  turnNetworkFailedBody: 'Yêu cầu thất bại ({reason}). Kiểm tra kết nối internet rồi thử lại.',
   turnRetryCta: 'Thử lại lượt này',
   turnRetrying: 'Đang thử lại…',
   conclusionGenerating: 'Đang tổng hợp kết luận AI…',

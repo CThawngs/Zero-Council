@@ -26,6 +26,7 @@ export const RoomSummaryView: React.FC = () => {
   const {
     currentRoom,
     personas,
+    apiKeys,
     setCurrentView,
     openFirstBotOrWizard,
     showToast,
@@ -127,8 +128,14 @@ export const RoomSummaryView: React.FC = () => {
   const conclusionErrorText = (() => {
     if (!conclusionError) return null;
     const ux = CHAT_UX_COPY[language];
-    const primaryProvider = providerLabel(roster[0]?.provider ?? 'openai');
-    const statusMatch = /\b(401|403|429|500|502|503|504)\b/.exec(conclusionError.message);
+    const primaryProviderId = roster[0]?.provider ?? 'openai';
+    const primaryProvider = providerLabel(
+      primaryProviderId,
+      apiKeys.find((k) => k.provider === primaryProviderId)?.label
+    );
+    const statusMatch = /\b(401|402|403|404|429|500|502|503|504|520|521|522|524|529)\b/.exec(
+      conclusionError.message
+    );
     const statusSuffix = statusMatch ? ` (${statusMatch[1]})` : '';
     switch (conclusionError.reason) {
       case 'missing-key':
@@ -142,6 +149,8 @@ export const RoomSummaryView: React.FC = () => {
           '{reason}',
           `${ux.failureUnavailable}${statusSuffix || ' (503)'}`
         );
+      case 'network-error':
+        return t.conclusionFailedBody.replace('{reason}', ux.failureNetwork);
       case 'rate-limit':
         return t.conclusionFailedBody.replace('{reason}', ux.failureRateLimit);
       case 'provider-auth':

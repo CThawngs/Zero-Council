@@ -673,14 +673,37 @@ test('classifyProviderHttpError preserves 503/502/504/429/401/timeout and surfac
   assert.equal(classifyProviderHttpError('openai 429: rate limit exceeded').reason, 'rate-limit');
   assert.equal(classifyProviderHttpError('anthropic 401: invalid_api_key').reason, 'provider-auth');
   assert.equal(classifyProviderHttpError('Request timed out').reason, 'timeout');
+  assert.equal(classifyProviderHttpError('TypeError: Failed to fetch').reason, 'network-error');
+  assert.equal(classifyProviderHttpError('TypeError: fetch failed').code, 'NETWORK_ERROR');
+  assert.equal(isTransient(new Error('NETWORK_ERROR [provider=google]')), true);
+  assert.equal(
+    classifyProviderHttpError('anthropic 529: {"type":"overloaded_error"}').upstreamStatus,
+    529
+  );
+  assert.equal(
+    classifyProviderHttpError('custom:openai:ollama 522: Connection timed out').reason,
+    'provider-unavailable'
+  );
+  assert.equal(
+    classifyProviderHttpError('custom:openai:openrouter 402: Insufficient credits').reason,
+    'rate-limit'
+  );
+  assert.equal(
+    classifyProviderHttpError('custom:anthropic:proxy 404: Not Found').upstreamStatus,
+    404
+  );
 
   // Verify bilingual copy keys exist and are non-empty for both EN and VI.
   assert.ok(CHAT_UX_COPY.en.failureUnavailable.length > 0);
   assert.ok(CHAT_UX_COPY.vi.failureUnavailable.length > 0);
+  assert.ok(CHAT_UX_COPY.en.failureNetwork.length > 0);
+  assert.ok(CHAT_UX_COPY.vi.failureNetwork.length > 0);
   assert.ok(CHAT_UX_COPY.en.failureRateLimit.includes('429'));
   assert.ok(CHAT_UX_COPY.vi.failureRateLimit.includes('429'));
   assert.ok(copy.en.turnUnavailableBody.includes('{reason}'));
   assert.ok(copy.vi.turnUnavailableBody.includes('{reason}'));
+  assert.ok(copy.en.turnNetworkFailedBody.includes('{reason}'));
+  assert.ok(copy.vi.turnNetworkFailedBody.includes('{reason}'));
 });
 
 test('runTurn records provider-unavailable and retryable turnError when proxy returns 503', async () => {
