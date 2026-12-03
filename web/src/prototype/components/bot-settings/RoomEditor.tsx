@@ -92,8 +92,8 @@ export const RoomEditor: React.FC<{
 
       <fieldset className="min-w-0 space-y-2" disabled={!canEdit || busy}>
         <legend className="field-label mb-2">{t.wsRoomMode}</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {(['round-robin', 'panel'] as const).map((mode) => {
+        <div className="grid grid-cols-3 gap-1.5">
+          {(['round-robin', 'chain', 'panel'] as const).map((mode) => {
             const active = room.mode === mode;
             return (
               <button
@@ -104,19 +104,27 @@ export const RoomEditor: React.FC<{
                 onClick={() => {
                   if (!active) void apply({ mode });
                 }}
-                className={`min-h-11 truncate rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+                className={`min-h-11 truncate rounded-xl border px-2 py-2 text-xs font-semibold transition sm:text-sm ${
                   active
                     ? 'border-brass bg-brass/10 text-ink'
                     : 'border-border bg-surface text-ink-muted hover:text-ink'
                 }`}
               >
-                {mode === 'panel' ? t.wsRoomModePanel : t.wsRoomModeRoundRobin}
+                {mode === 'panel'
+                  ? t.wsRoomModePanel
+                  : mode === 'chain'
+                    ? t.modeChainTitle
+                    : t.wsRoomModeRoundRobin}
               </button>
             );
           })}
         </div>
         <p className="text-xs leading-relaxed text-ink-muted">
-          {room.mode === 'panel' ? t.wsRoomModePanelHint : t.wsRoomModeRoundRobinHint}
+          {room.mode === 'panel'
+            ? t.wsRoomModePanelHint
+            : room.mode === 'chain'
+              ? t.modeChainBody
+              : t.wsRoomModeRoundRobinHint}
         </p>
       </fieldset>
 

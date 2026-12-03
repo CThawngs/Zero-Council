@@ -3,13 +3,15 @@
  */
 
 import React from 'react';
-import { AlertCircle, Loader2, Lock } from 'lucide-react';
+import { AlertCircle, AtSign, Loader2, Lock } from 'lucide-react';
+import { USER_HANDLE } from '../../chat/engine';
+import { CHAT_UX_COPY } from '../../chat/mentions';
 import { useApp } from '../../context/AppContext';
 import type { ChatRoomState } from '../../context/types';
 import type { AdvisorPersona } from '../../types';
 import { CouncilOrb } from '../CouncilOrb';
 import { ChatMessageItem, ChatTurnErrorCard } from './ChatMessageItem';
-import { Avatar, type TurnFailureCardData } from './helpers';
+import { Avatar, matchPersonaId, type TurnFailureCardData } from './helpers';
 
 export interface ChatTranscriptLogProps {
   logRef: React.RefObject<HTMLDivElement | null>;
@@ -40,7 +42,21 @@ export const ChatTranscriptLog: React.FC<ChatTranscriptLogProps> = ({
   pauseNote,
   onInsertMention,
 }) => {
-  const { t } = useApp();
+  const { activeSpeakerId, language, t } = useApp();
+  const ux = CHAT_UX_COPY[language];
+  const activeSpeaker = activeSpeakerId
+    ? roster.find((persona) => matchPersonaId(persona, activeSpeakerId))
+    : undefined;
+  const lastMessage = currentRoom.messages[currentRoom.messages.length - 1];
+  const awaitingUserFrom =
+    !isRunning &&
+    !isSolo &&
+    lastMessage &&
+    lastMessage.authorId !== USER_HANDLE &&
+    (lastMessage.mentioned ?? []).includes(USER_HANDLE)
+      ? roster.find((persona) => matchPersonaId(persona, lastMessage.authorId))?.name ??
+        lastMessage.authorId
+      : null;
 
   return (
     <div
@@ -98,8 +114,20 @@ export const ChatTranscriptLog: React.FC<ChatTranscriptLogProps> = ({
           message={message}
           roster={roster}
           rosterNames={rosterNames}
+          onInsertMention={onInsertMention}
         />
       ))}
+
+      {awaitingUserFrom && (
+        <div
+          data-awaiting-user-banner
+          role="status"
+          className="mx-auto flex max-w-lg items-center gap-2 rounded-xl border border-sage/45 bg-sage/10 px-3.5 py-2.5 text-xs leading-relaxed text-ink"
+        >
+          <AtSign className="h-4 w-4 shrink-0 text-sage" aria-hidden="true" />
+          <span>{ux.needsYourReplyBanner.replace('{name}', `@${awaitingUserFrom}`)}</span>
+        </div>
+      )}
 
       {isSearchingWeb && (
         <div className="chat-pop flex items-center gap-2 text-xs text-ink" role="status">
@@ -110,17 +138,34 @@ export const ChatTranscriptLog: React.FC<ChatTranscriptLogProps> = ({
 
       {isRunning && (
         <div className="chat-pop flex items-center gap-3" role="status">
-          <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-background"
-            aria-hidden="true"
-          >
-            <span className="typing-dots">
-              <i />
-              <i />
-              <i />
+          {activeSpeaker ? (
+            <Avatar name={activeSpeaker.name} color={activeSpeaker.colorHex} />
+          ) : (
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-background"
+              aria-hidden="true"
+            >
+              <span className="typing-dots">
+                <i />
+                <i />
+                <i />
+              </span>
             </span>
+          )}
+          <span className="flex items-center gap-2 text-xs font-medium text-ink-muted">
+            <span>
+              {activeSpeaker
+                ? ux.activeSpeakerResponding.replace('{name}', `@${activeSpeaker.name}`)
+                : t.chatThinking}
+            </span>
+            {activeSpeaker && (
+              <span className="typing-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
           </span>
-          <span className="text-xs text-ink-muted">{t.chatThinking}</span>
         </div>
       )}
 

@@ -37,7 +37,7 @@ export const DEFAULT_TURN_TIMEOUT_MS = 55_000;
 /** Base backoff (ms) before the single retry on transient HTTP 429/502/503/504 or network reset. */
 export const DEFAULT_RETRY_DELAY_MS = 800;
 
-export type ChatMode = 'round-robin' | 'panel';
+export type ChatMode = 'round-robin' | 'panel' | 'chain';
 
 export interface ChatBot {
   id: string;
@@ -134,6 +134,7 @@ export interface RunTurnInput {
   turnsUsed?: number;
   roundIndex?: number;
   signal?: AbortSignal;
+  onTurnStart?: (bot: ChatBot) => void;
   onTurn?: (message: ChatMessage) => void;
   turnTimeoutMs?: number;
   retryDelayMs?: number;

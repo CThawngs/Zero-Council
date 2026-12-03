@@ -147,7 +147,7 @@ export const CheckoutSummaryModal: React.FC<CheckoutSummaryModalProps> = ({
                       : undefined
                   }
                   placeholder={t.discountPlaceholder}
-                  className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted/60 focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/20"
+                  className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base leading-relaxed text-ink placeholder:text-ink-muted/60 focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/20 sm:text-sm"
                 />
               </label>
               {activeCoupon ? (
@@ -229,13 +229,24 @@ export const CheckoutSummaryModal: React.FC<CheckoutSummaryModalProps> = ({
           <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-xs leading-relaxed text-ink-muted">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-sage" aria-hidden="true" />
             <span>{t.checkoutPassTrustNote}</span>
-            <span aria-hidden="true">·</span>
+          </p>
+
+          <p className="text-center text-xs leading-relaxed text-ink-muted">
+            {t.checkoutLegalNoticePrefix}{' '}
+            <Link
+              href="/legal/terms"
+              className="font-medium text-brass underline-offset-2 hover:underline"
+            >
+              {t.legal.terms.title}
+            </Link>{' '}
+            {t.signUpTermsAnd}{' '}
             <Link
               href="/legal/refund"
               className="font-medium text-brass underline-offset-2 hover:underline"
             >
               {t.checkoutRefundLink}
             </Link>
+            .
           </p>
 
           {granted ? (

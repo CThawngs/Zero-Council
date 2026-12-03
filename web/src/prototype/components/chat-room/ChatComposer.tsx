@@ -92,7 +92,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   } = useApp();
 
   return (
-    <div className="border-t border-border bg-background/50 px-2.5 py-2 sm:px-5 sm:py-3">
+    <div className="border-t border-border bg-background/50 px-2.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3">
       <div className="mx-auto w-full max-w-3xl space-y-2">
         {isReadingFile && (
           <p role="status" className="flex items-center gap-2 text-[11px] text-ink-muted">
@@ -172,13 +172,12 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               placeholder={t.chatAttachPlaceholder}
               disabled={isRunning || isReadingLink || soloBotLocked}
               autoComplete="off"
-              className="min-w-0 flex-1 bg-transparent py-1.5 text-xs text-ink placeholder:text-ink-muted/70 focus:outline-none disabled:opacity-60"
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-base text-ink placeholder:text-ink-muted/70 focus:outline-none disabled:opacity-60 sm:text-xs"
             />
             <button
               type="submit"
               disabled={isRunning || isReadingLink || !link.trim() || soloBotLocked}
-              className="button-quiet shrink-0 text-xs disabled:cursor-not-allowed disabled:opacity-45"
-              style={{ minHeight: '2rem', padding: '0.25rem 0.75rem' }}
+              className="button-quiet min-h-10 shrink-0 px-3 text-xs disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-8"
             >
               {isReadingLink ? t.chatAttachReading : t.chatAttach}
             </button>
@@ -290,7 +289,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               placeholder={t.chatPlaceholder}
               disabled={isRunning || soloBotLocked}
               autoComplete="off"
-              className="max-h-40 min-h-10 w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-sm leading-relaxed text-ink placeholder:text-ink-muted/70 focus:outline-none disabled:opacity-60"
+              className="max-h-40 min-h-11 w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-base leading-relaxed text-ink placeholder:text-ink-muted/70 focus:outline-none disabled:opacity-60 sm:min-h-10 sm:text-sm"
             />
 
             <div className="flex items-center justify-between gap-1 px-1.5 pb-1.5 pt-0.5">
@@ -302,15 +301,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   disabled={isRunning || isReadingFile || soloBotLocked}
                   aria-label={t.chatAttachFileLabel}
                   title={t.chatAttachFileLabel}
-                  className="icon-button shrink-0 disabled:opacity-45"
-                  style={{
-                    width: '2.25rem',
-                    height: '2.25rem',
-                    minHeight: 0,
-                    minWidth: 0,
-                    borderColor: 'transparent',
-                    background: 'transparent',
-                  }}
+                  className="icon-button h-11 w-11 min-h-11 min-w-11 shrink-0 border-transparent bg-transparent disabled:opacity-45 sm:h-9 sm:w-9 sm:min-h-9 sm:min-w-9"
                 >
                   <Paperclip className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -323,13 +314,8 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   aria-label={t.chatAttachLabel}
                   aria-expanded={showLink}
                   title={t.chatAttachLabel}
-                  className="icon-button shrink-0 disabled:opacity-45"
+                  className="icon-button h-11 w-11 min-h-11 min-w-11 shrink-0 border-transparent disabled:opacity-45 sm:h-9 sm:w-9 sm:min-h-9 sm:min-w-9"
                   style={{
-                    width: '2.25rem',
-                    height: '2.25rem',
-                    minHeight: 0,
-                    minWidth: 0,
-                    borderColor: 'transparent',
                     background: showLink
                       ? 'color-mix(in srgb, var(--color-accent) 14%, transparent)'
                       : 'transparent',
@@ -346,15 +332,10 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   aria-pressed={webSearchEnabled}
                   aria-label={t.chatWebSearchLabel}
                   title={webSearchEnabled ? t.chatWebSearchOn : t.chatWebSearchLabel}
-                  className={`icon-button shrink-0 transition disabled:opacity-45 ${
-                    webSearchEnabled ? 'text-ink' : 'text-ink-muted'
+                  className={`icon-button h-11 w-11 min-h-11 min-w-11 shrink-0 transition disabled:opacity-45 sm:h-9 sm:w-9 sm:min-h-9 sm:min-w-9 ${
+                    webSearchEnabled ? 'border-brass text-ink' : 'border-transparent text-ink-muted'
                   }`}
                   style={{
-                    width: '2.25rem',
-                    height: '2.25rem',
-                    minHeight: 0,
-                    minWidth: 0,
-                    borderColor: webSearchEnabled ? 'var(--color-accent)' : 'transparent',
                     background: webSearchEnabled
                       ? 'color-mix(in srgb, var(--color-accent) 16%, transparent)'
                       : 'transparent',
@@ -372,15 +353,10 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   aria-label={ux.mentionTriggerLabel}
                   aria-haspopup="listbox"
                   title={ux.mentionTriggerLabel}
-                  className={`icon-button shrink-0 transition disabled:opacity-45 ${
-                    mentionOpen ? 'text-ink' : 'text-ink-muted'
+                  className={`icon-button h-11 w-11 min-h-11 min-w-11 shrink-0 transition disabled:opacity-45 sm:h-9 sm:w-9 sm:min-h-9 sm:min-w-9 ${
+                    mentionOpen ? 'border-brass text-ink' : 'border-transparent text-ink-muted'
                   }`}
                   style={{
-                    width: '2.25rem',
-                    height: '2.25rem',
-                    minHeight: 0,
-                    minWidth: 0,
-                    borderColor: mentionOpen ? 'var(--color-accent)' : 'transparent',
                     background: mentionOpen
                       ? 'color-mix(in srgb, var(--color-accent) 16%, transparent)'
                       : 'transparent',
@@ -418,8 +394,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   }
                   aria-label={t.chatSend}
                   title={t.chatSend}
-                  className="button-primary shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
-                  style={{ width: '2.25rem', height: '2.25rem', minHeight: 0, padding: 0 }}
+                  className="button-primary h-11 w-11 min-h-11 min-w-11 shrink-0 justify-center !p-0 disabled:cursor-not-allowed disabled:opacity-40 sm:h-9 sm:w-9 sm:min-h-9 sm:min-w-9"
                 >
                   <ArrowUp className="h-4 w-4" aria-hidden="true" />
                 </button>

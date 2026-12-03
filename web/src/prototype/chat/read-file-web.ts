@@ -34,8 +34,8 @@ const MAX_INFLATED_BYTES = 40 * 1024 * 1024;
 
 export const ACCEPTED_EXTENSIONS = [
   '.txt', '.md', '.csv', '.tsv', '.json', '.log',
-  '.docx', '.pptx', '.xlsx', 
-  // '.pdf',
+  '.docx', '.pptx', '.xlsx',
+  '.pdf',
 ] as const;
 
 /** Value for `<input type="file" accept>`. */
@@ -365,20 +365,150 @@ const xlsxText = async (zip: Zip): Promise<string> => {
   return out;
 };
 
-// This code use 'unpdf' package but we don't have it installed
-
 /* ------------------------------------------------------------------- pdf */
 
-// const pdfText = async (bytes: Uint8Array): Promise<string> => {
-//   try {
-//     const { getDocumentProxy, extractText } = await import('unpdf')
-//     const pdf = await getDocumentProxy(bytes);
-//     const { text } = await extractText(pdf, { mergePages: true });
-//     return text;
-//   } catch {
-//     throw new UnreadableFileError('The PDF could not be opened. It may be password-protected or damaged.');
-//   }
-// };
+const decodePdfLiteral = (raw: string): string => {
+  let out = '';
+  for (let i = 0; i < raw.length; i += 1) {
+    const ch = raw[i];
+    if (ch !== '\\') {
+      out += ch;
+      continue;
+    }
+    const next = raw[i + 1];
+    if (next === undefined) break;
+    if (next === 'n') {
+      out += '\n';
+      i += 1;
+    } else if (next === 'r') {
+      out += '\r';
+      i += 1;
+    } else if (next === 't') {
+      out += '\t';
+      i += 1;
+    } else if (/[0-7]/.test(next)) {
+      const oct = raw.slice(i + 1, i + 4).match(/^[0-7]{1,3}/)?.[0] ?? next;
+      out += String.fromCharCode(parseInt(oct, 8));
+      i += oct.length;
+    } else {
+      out += next;
+      i += 1;
+    }
+  }
+  return out;
+};
+
+const decodePdfHex = (hex: string): string => {
+  const clean = hex.replace(/\s+/g, '');
+  if (clean.length === 0) return '';
+  const padded = clean.length % 2 === 1 ? `${clean}0` : clean;
+  const buf = new Uint8Array(padded.length / 2);
+  for (let i = 0; i < padded.length; i += 2) {
+    buf[i / 2] = parseInt(padded.slice(i, i + 2), 16) || 0;
+  }
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) {
+    return new TextDecoder('utf-16be').decode(buf.subarray(2));
+  }
+  return new TextDecoder('latin1').decode(buf);
+};
+
+const extractPdfOperators = (streamContent: string): string => {
+  const chunks: string[] = [];
+  for (const btMatch of streamContent.matchAll(/BT\b([\s\S]*?)ET\b/g)) {
+    const block = btMatch[1];
+    for (const op of block.matchAll(
+      /\(((?:\\.|[^\\()])*)\)\s*(?:Tj|'|")|<([0-9A-Fa-f\s]+)>\s*Tj|\[([\s\S]*?)\]\s*TJ/g
+    )) {
+      if (op[1] !== undefined) {
+        chunks.push(decodePdfLiteral(op[1]));
+      } else if (op[2] !== undefined) {
+        chunks.push(decodePdfHex(op[2]));
+      } else if (op[3] !== undefined) {
+        let line = '';
+        for (const sub of op[3].matchAll(/\(((?:\\.|[^\\()])*)\)|<([0-9A-Fa-f\s]+)>|(-?\d+(?:\.\d+)?)/g)) {
+          if (sub[1] !== undefined) line += decodePdfLiteral(sub[1]);
+          else if (sub[2] !== undefined) line += decodePdfHex(sub[2]);
+          else if (sub[3] !== undefined && Number(sub[3]) < -120) line += ' ';
+        }
+        if (line) chunks.push(line);
+      }
+    }
+    chunks.push('\n');
+  }
+  return chunks.join(' ').replace(/[ \t]+\n/g, '\n');
+};
+
+const inflateZlib = async (raw: Uint8Array): Promise<Uint8Array | null> => {
+  for (const format of ['deflate', 'deflate-raw'] as const) {
+    try {
+      const stream = new Blob([raw as BlobPart]).stream().pipeThrough(new DecompressionStream(format));
+      const reader = stream.getReader();
+      const parts: Uint8Array[] = [];
+      let total = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.length;
+        if (total > MAX_INFLATED_BYTES) {
+          await reader.cancel();
+          return null;
+        }
+        parts.push(value);
+      }
+      const out = new Uint8Array(total);
+      let at = 0;
+      for (const p of parts) {
+        out.set(p, at);
+        at += p.length;
+      }
+      return out;
+    } catch {
+      // Try alternate deflate wrapper next.
+    }
+  }
+  return null;
+};
+
+const pdfText = async (bytes: Uint8Array): Promise<string> => {
+  const latin1 = new TextDecoder('latin1').decode(bytes);
+  if (!latin1.startsWith('%PDF-')) {
+    throw new UnreadableFileError('The PDF could not be opened. It may be password-protected or damaged.');
+  }
+  if (/\/Encrypt\b/.test(latin1)) {
+    throw new UnreadableFileError('This file is password-protected.');
+  }
+
+  let extracted = '';
+  const streamRegex = /<<([\s\S]*?)>>\s*stream\r?\n/g;
+  for (const match of latin1.matchAll(streamRegex)) {
+    const dict = match[1];
+    if (/\/Subtype\s*\/Image\b/.test(dict)) continue;
+    const dataStart = (match.index ?? 0) + match[0].length;
+    const dataEnd = latin1.indexOf('endstream', dataStart);
+    if (dataEnd < 0) continue;
+    let sliceEnd = dataEnd;
+    if (latin1[sliceEnd - 1] === '\n') sliceEnd -= 1;
+    if (latin1[sliceEnd - 1] === '\r') sliceEnd -= 1;
+    const rawSlice = bytes.subarray(dataStart, sliceEnd);
+
+    let decodedStream = '';
+    if (/\/FlateDecode\b/.test(dict)) {
+      const inflated = await inflateZlib(rawSlice);
+      if (inflated) {
+        decodedStream = new TextDecoder('latin1').decode(inflated);
+      }
+    } else if (!/\/Filter\b/.test(dict)) {
+      decodedStream = latin1.slice(dataStart, sliceEnd);
+    }
+
+    if (decodedStream && decodedStream.includes('BT')) {
+      extracted += `${extractPdfOperators(decodedStream)}\n`;
+      if (extracted.length > MAX_FILE_TEXT * 3) break;
+    }
+  }
+
+  return extracted.replace(/\u0000/g, '').trim();
+};
 
 /* ---------------------------------------------------------------- public */
 
@@ -413,14 +543,14 @@ const readFileRaw = async (file: FileLike): Promise<FileReading> => {
   const bytes = new Uint8Array(await file.arrayBuffer());
   let text: string;
 
-  /** Process .pdf file */
-  // if (extension === '.pdf') {
-  //   text = await pdfText(bytes);
-  //   if (text.trim().length < 20) {
-  //     throw new UnreadableFileError('This PDF has no text to read. It is probably a scan, and there is no OCR yet.');
-  //   }
-  // } else
-  if (extension === '.docx' || extension === '.pptx' || extension === '.xlsx') {
+  if (extension === '.pdf') {
+    text = await pdfText(bytes);
+    if (text.trim().length < 4) {
+      throw new UnreadableFileError(
+        'This PDF has no text to read. It is probably a scan, and there is no OCR yet.'
+      );
+    }
+  } else if (extension === '.docx' || extension === '.pptx' || extension === '.xlsx') {
     let zip: Zip;
     try {
       zip = { entries: readZipDirectory(bytes), bytes };

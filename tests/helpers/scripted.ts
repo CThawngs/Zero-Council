@@ -77,20 +77,24 @@ export const scriptedGenerator =
       };
     }
 
-    const debatePrefix = prevName
-      ? lang === 'vi'
-        ? `Phản biện lại góc nhìn của ${prevName}, `
-        : `Countering ${prevName}'s angle, `
+    const turnPrefix = prevName
+      ? mode === 'chain'
+        ? lang === 'vi'
+          ? `Tiếp nối phương án của ${prevName}, `
+          : `Building on ${prevName}'s plan, `
+        : lang === 'vi'
+          ? `Phản biện lại góc nhìn của ${prevName}, `
+          : `Countering ${prevName}'s angle, `
       : '';
 
     const next = waiting[0] ?? handoffTargets?.[0] ?? null;
     const nextName = displayName(roster, next?.id ?? null);
 
     if (isClosing || !nextName) {
-      return { text: `${echo}${debatePrefix}${opener} ${CLOSERS[lang]} @${USER_HANDLE}`, handoffs: [] };
+      return { text: `${echo}${turnPrefix}${opener} ${CLOSERS[lang]} @${USER_HANDLE}`, handoffs: [] };
     }
     return {
-      text: `${echo}${debatePrefix}${opener} ${HANDOFF_LINES[lang](nextName)}`,
+      text: `${echo}${turnPrefix}${opener} ${HANDOFF_LINES[lang](nextName)}`,
       handoffs: [next.id],
     };
   };

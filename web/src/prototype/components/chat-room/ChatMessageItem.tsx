@@ -2,9 +2,19 @@
  * Chat message bubble (user & AI advisor), rich media/source chips, and inline turn error card.
  */
 
-import React from 'react';
-import { AlertCircle, ExternalLink, KeyRound, Maximize2, RotateCcw } from 'lucide-react';
-import { USER_HANDLE, type ChatMessage } from '../../chat/engine';
+import React, { useState } from 'react';
+import {
+  AlertCircle,
+  CornerUpLeft,
+  ExternalLink,
+  KeyRound,
+  Maximize2,
+  RotateCcw,
+  ThumbsDown,
+  ThumbsUp,
+} from 'lucide-react';
+import { RESUME_ALL, USER_HANDLE, type ChatMessage } from '../../chat/engine';
+import { CHAT_UX_COPY } from '../../chat/mentions';
 import { attachmentStatus } from '../../chat/attachment-status';
 import { hasRichContent } from '../../chat/content-render';
 import { useApp } from '../../context/AppContext';
@@ -24,14 +34,18 @@ interface ChatMessageItemProps {
   message: ChatMessage;
   roster: AdvisorPersona[];
   rosterNames: string[];
+  onInsertMention?: (handle: string) => void;
 }
 
 export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   message,
   roster,
   rosterNames,
+  onInsertMention,
 }) => {
-  const { openContentPanel, t } = useApp();
+  const { openContentPanel, language, t } = useApp();
+  const ux = CHAT_UX_COPY[language];
+  const [reaction, setReaction] = useState<'up' | 'down' | null>(null);
   const isUser = message.authorId === USER_HANDLE;
   const persona = roster.find((item) => matchPersonaId(item, message.authorId));
 
@@ -174,20 +188,33 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
   const color = persona?.colorHex ?? 'var(--color-ink-muted)';
   const rich = hasRichContent(message.body);
+  const mentionedIds = message.mentioned ?? [];
+  const taggedUser = mentionedIds.includes(USER_HANDLE);
+  const peerHandoffNames = mentionedIds
+    .filter((id) => id !== USER_HANDLE && id !== RESUME_ALL)
+    .map((id) => roster.find((item) => matchPersonaId(item, id))?.name ?? id);
+  const botDisplayName = persona?.name ?? message.authorId;
 
   return (
     <article className="chat-pop flex items-start gap-2.5 sm:gap-3">
       <Avatar name={persona?.name ?? '?'} color={color} />
-      <div className="min-w-0 max-w-[88%] sm:max-w-[min(72%,46rem)]">
-        <header className="mb-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pl-1">
+      <div className="min-w-0 max-w-[90%] sm:max-w-[min(74%,46rem)]">
+        <header className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-1">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-ink">
-            {persona?.name ?? message.authorId}
+            {botDisplayName}
           </span>
           {persona && (
             <span className="text-[11px] text-ink-muted">
               {modelLabel(persona.model)} · {providerLabel(persona.provider)}
             </span>
           )}
+          <span
+            data-ai-badge
+            title={ux.aiOutputBadge}
+            className="rounded border border-border bg-surface-2/80 px-1.5 py-0.2 text-[9px] font-semibold uppercase tracking-wider text-ink-muted"
+          >
+            AI
+          </span>
         </header>
         <div
           className="rounded-2xl rounded-tl-md border px-4 py-3 shadow-sm"
@@ -242,6 +269,64 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
             </div>
           )}
           {attachments}
+        </div>
+
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-1">
+          {peerHandoffNames.length > 0 && (
+            <span
+              data-handoff-peers
+              className="inline-flex items-center gap-1 rounded-full border border-brass/35 bg-brass/10 px-2 py-0.5 text-[10px] font-medium text-ink"
+            >
+              <span>{ux.handoffToPeersPrefix}</span>
+              <span className="font-semibold">
+                {peerHandoffNames.map((n) => `@${n}`).join(', ')}
+              </span>
+            </span>
+          )}
+          {taggedUser && (
+            <span
+              data-handoff-user
+              className="inline-flex items-center gap-1 rounded-full border border-sage/45 bg-sage/12 px-2 py-0.5 text-[10px] font-semibold text-ink"
+            >
+              <span>{ux.handoffToUserBadge}</span>
+            </span>
+          )}
+          {onInsertMention && persona && (
+            <button
+              type="button"
+              onClick={() => onInsertMention(persona.name)}
+              className="inline-flex min-h-7 items-center gap-1 rounded-full border border-border bg-background/60 px-2 py-0.5 text-[10px] font-medium text-ink-muted transition hover:border-brass/55 hover:text-ink"
+            >
+              <CornerUpLeft className="h-2.5 w-2.5" aria-hidden="true" />
+              <span>{ux.quickReplyBot.replace('{name}', persona.name)}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label={ux.quickAgree}
+            aria-pressed={reaction === 'up'}
+            onClick={() => setReaction((cur) => (cur === 'up' ? null : 'up'))}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full border text-[11px] transition ${
+              reaction === 'up'
+                ? 'border-sage bg-sage/15 text-ink'
+                : 'border-border bg-background/50 text-ink-muted hover:border-brass/50 hover:text-ink'
+            }`}
+          >
+            <ThumbsUp className="h-3 w-3" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label={ux.quickChallenge}
+            aria-pressed={reaction === 'down'}
+            onClick={() => setReaction((cur) => (cur === 'down' ? null : 'down'))}
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full border text-[11px] transition ${
+              reaction === 'down'
+                ? 'border-terracotta bg-terracotta/15 text-ink'
+                : 'border-border bg-background/50 text-ink-muted hover:border-brass/50 hover:text-ink'
+            }`}
+          >
+            <ThumbsDown className="h-3 w-3" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </article>

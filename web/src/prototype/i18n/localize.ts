@@ -124,6 +124,8 @@ const ATTACHMENT_EXACT_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['The browser would not share this page. Most sites block that.', 'Trình duyệt không cho phép đọc trực tiếp trang này (đa số trang web chặn CORS).'],
   ['The video was not kept when the page reloaded. Attach it again.', 'Video không được giữ lại sau khi tải lại trang. Vui lòng đính kèm lại.'],
   ['The image was not kept when the page reloaded. Attach it again.', 'Ảnh không được giữ lại sau khi tải lại trang. Vui lòng đính kèm lại.'],
+  ['The PDF could not be opened. It may be password-protected or damaged.', 'Không thể mở tệp PDF này. Tệp có thể bị đặt mật khẩu hoặc bị hỏng.'],
+  ['This PDF has no text to read. It is probably a scan, and there is no OCR yet.', 'Tệp PDF này không có lớp văn bản để đọc (có thể là bản scan ảnh chưa hỗ trợ OCR).'],
 ];
 
 /** Bidirectional EN <-> VI translator for browser file/image/video/link/reload attachment problems. */

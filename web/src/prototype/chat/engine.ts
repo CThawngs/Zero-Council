@@ -117,6 +117,7 @@ export const runTurn = async ({
   turnsUsed = 0,
   roundIndex = 1,
   signal,
+  onTurnStart,
   onTurn,
   turnTimeoutMs = DEFAULT_TURN_TIMEOUT_MS,
   retryDelayMs = DEFAULT_RETRY_DELAY_MS,
@@ -182,7 +183,7 @@ export const runTurn = async ({
     const bot = queue.shift() as ChatBot;
     const isIndependent = !soloMode && mode === 'panel';
     const isClosing =
-      (mode === 'panel' && queue.length === 0) ||
+      ((mode === 'panel' || (mode === 'chain' && effectiveRounds === 1)) && queue.length === 0) ||
       (effectiveRounds > 1 && spoken.length + 1 >= turnBudget);
     const fromHere = roster.findIndex((other) => other.id === bot.id);
     const handoffTargets =
@@ -210,6 +211,7 @@ export const runTurn = async ({
     };
 
     let turn: BotTurn | null = null;
+    onTurnStart?.(bot);
     try {
       const raced = await executeBoundedAttempt(signal, turnTimeoutMs, (attemptSignal) =>
         generate({ ...request, signal: attemptSignal })
@@ -289,11 +291,19 @@ export const runTurn = async ({
       spoken.push(bot.id);
       countTurn(bot.id);
     } else {
+      const structuredTargets = dedupe(turn.handoffs).filter(
+        (id) =>
+          id !== bot.id &&
+          (id === USER_HANDLE || roster.some((other) => other.id === id))
+      );
+      const proseTags = parseMentions(turn.text, roster).filter(
+        (id) => id !== bot.id && id !== RESUME_ALL
+      );
       const message: ChatMessage = {
         id: `${messages.length}`,
         authorId: bot.id,
         body: turn.text.trim(),
-        mentioned: [],
+        mentioned: dedupe([...structuredTargets, ...proseTags]),
       };
       messages.push(message);
       onTurn?.(message);

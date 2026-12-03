@@ -361,6 +361,7 @@ export const AppProvider: React.FC<{
         stopRoom: conv.stopRoom,
         clearRoom: conv.clearRoom,
         isRoomBusy: messaging.isRoomBusy,
+        activeSpeakerId: messaging.activeSpeakerId,
         attachLink: messaging.attachLink,
         removePending: messaging.removePending,
         isReadingLink: messaging.isReadingLink,

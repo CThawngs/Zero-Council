@@ -78,6 +78,7 @@ export function useRoomMessaging({
   showToast: (key: ToastKey, values?: ToastValues) => void;
 }) {
   const [isRoomBusy, setIsRoomBusy] = useState(false);
+  const [activeSpeakerId, setActiveSpeakerId] = useState<string | null>(null);
   const openingQuestionRef = useRef<string | null>(null);
 
   const attachments = useRoomAttachments({
@@ -190,13 +191,16 @@ export function useRoomMessaging({
           )(request);
         },
         maxTurns: isSolo ? 1 : DEFAULT_MAX_TURNS,
-        rounds: isSolo ? 1 : COUNCIL_ROUNDS,
+        rounds: isSolo || parked.mode === 'chain' ? 1 : COUNCIL_ROUNDS,
         roomBudget: DEFAULT_ROOM_BUDGET,
         turnsUsed: turnsBeforeTurn,
         language,
         roundIndex: parked.messages.filter((message) => message.authorId === USER_HANDLE).length,
         signal: controller.signal,
         turnTimeoutMs: DEFAULT_TURN_TIMEOUT_MS,
+        onTurnStart: (bot) => {
+          setActiveSpeakerId(bot.id);
+        },
         onTurn: (message) => {
           setCurrentRoom((room) =>
             room ? { ...room, messages: [...room.messages, message] } : room
@@ -217,6 +221,7 @@ export function useRoomMessaging({
       void persistRoomSnapshot(finalSnapshot);
     } finally {
       roomAbortRef.current = null;
+      setActiveSpeakerId(null);
       setIsRoomBusy(false);
     }
   };
@@ -450,6 +455,7 @@ export function useRoomMessaging({
   return {
     ...conclusion,
     isRoomBusy,
+    activeSpeakerId,
     isReadingLink: attachments.isReadingLink,
     isReadingFile: attachments.isReadingFile,
     webSearchEnabled: attachments.webSearchEnabled,

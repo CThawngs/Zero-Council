@@ -40,7 +40,7 @@ export const MentionAutocomplete: React.FC<MentionAutocompleteProps> = ({
   return (
     <div
       id="chat-mention-popover"
-      className=" absolute bottom-full left-0 z-40 mb-2 w-[min(100%,22rem)] overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-lift)]"
+      className="absolute bottom-full left-0 z-40 mb-2 w-[min(100%,22rem)] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-lift)]"
     >
       <div className="flex items-center justify-between gap-2 border-b border-border/80 bg-surface-2 px-3 py-1.5 text-[11px]">
         <span className="font-semibold text-ink">{ux.mentionMenuTitle}</span>

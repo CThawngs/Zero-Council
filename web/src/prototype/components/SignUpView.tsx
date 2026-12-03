@@ -15,6 +15,7 @@ export const SignUpView: React.FC = () => {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [consentChecked, setConsentChecked] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [oauthBusy, setOauthBusy] = useState(false);
 
@@ -25,6 +26,10 @@ export const SignUpView: React.FC = () => {
     if (anyBusy) return;
     setError('');
     setMessage('');
+    if (!consentChecked) {
+      setError(t.signUpConsentRequiredError);
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -57,6 +62,10 @@ export const SignUpView: React.FC = () => {
     if (anyBusy) return;
     setError('');
     setMessage('');
+    if (!consentChecked) {
+      setError(t.signUpConsentRequiredError);
+      return;
+    }
     setOauthBusy(true);
     try {
       const supabase = await createClient();
@@ -108,6 +117,7 @@ export const SignUpView: React.FC = () => {
                   placeholder={t.emailPlaceholder}
                   required
                   disabled={anyBusy}
+                  className="text-base sm:text-sm"
                   style={{ paddingLeft: '2.25rem' }}
                   autoComplete="email"
                 />
@@ -130,6 +140,7 @@ export const SignUpView: React.FC = () => {
                   required
                   minLength={8}
                   disabled={anyBusy}
+                  className="text-base sm:text-sm"
                   style={{ paddingLeft: '2.25rem', paddingRight: '3.5rem' }}
                   autoComplete="new-password"
                 />
@@ -144,6 +155,42 @@ export const SignUpView: React.FC = () => {
               </div>
             </label>
 
+            <label
+              htmlFor="signup-legal-consent"
+              className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-surface-2/40 p-3 text-xs leading-relaxed text-ink-muted"
+            >
+              <input
+                id="signup-legal-consent"
+                type="checkbox"
+                checked={consentChecked}
+                onChange={(e) => {
+                  setConsentChecked(e.target.checked);
+                  if (e.target.checked && error === t.signUpConsentRequiredError) {
+                    setError('');
+                  }
+                }}
+                disabled={anyBusy}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-[var(--color-accent)]"
+              />
+              <span>
+                {t.signUpConsentCheckboxPrefix}{' '}
+                <Link
+                  href="/legal/terms"
+                  className="font-semibold text-brass underline-offset-2 hover:underline"
+                >
+                  {t.legal.terms.title}
+                </Link>{' '}
+                {t.signUpTermsAnd}{' '}
+                <Link
+                  href="/legal/privacy"
+                  className="font-semibold text-brass underline-offset-2 hover:underline"
+                >
+                  {t.legal.privacy.title}
+                </Link>{' '}
+                {t.signUpConsentDataNote}
+              </span>
+            </label>
+
             <button
               type="submit"
               disabled={anyBusy}
@@ -156,24 +203,6 @@ export const SignUpView: React.FC = () => {
               )}
               {t.authSignUpAction}
             </button>
-
-            <p className="text-center text-xs leading-relaxed text-ink-muted">
-              {t.signUpTermsPrefix}{' '}
-              <Link
-                href="/legal/terms"
-                className="font-medium text-brass underline-offset-2 hover:underline"
-              >
-                {t.legal.terms.title}
-              </Link>{' '}
-              {t.signUpTermsAnd}{' '}
-              <Link
-                href="/legal/privacy"
-                className="font-medium text-brass underline-offset-2 hover:underline"
-              >
-                {t.legal.privacy.title}
-              </Link>
-              .
-            </p>
 
             {message && (
               <div className="flex gap-3 rounded-lg border border-sage/40 bg-sage/10 p-4 text-sm leading-relaxed text-ink">

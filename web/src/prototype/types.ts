@@ -1,4 +1,10 @@
-import type { CommunicationMode, FrameworkId, Round } from '@/lib/deliberation/types';
+import type {
+  CommunicationMode,
+  DecisionMatrix,
+  FrameworkId,
+  Round,
+  ThinkingHatNote,
+} from '@/lib/deliberation/types';
 import type { ChatMessage, ChatMode, TurnFailure, WhyStop } from './chat/engine';
 
 export type ViewType =
@@ -116,6 +122,8 @@ export interface DeliberationSession {
     normal: ScenarioBranch;
     bad: ScenarioBranch;
   };
+  hats?: ThinkingHatNote[];
+  matrix?: DecisionMatrix;
 }
 
 export interface ApiKeyConfig {

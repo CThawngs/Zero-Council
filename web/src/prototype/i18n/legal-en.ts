@@ -64,6 +64,13 @@ export const legalEn = {
           'We may update these terms as the product evolves. Material changes will be reflected on this page. Questions about these terms can be sent to nguyenchithang2804@gmail.com.',
         ],
       },
+      {
+        heading: '9. Governing law, consumer protection, and AI transparency',
+        body: [
+          'For users in Vietnam, paid digital passes and electronic transactions are subject to the applicable laws of Vietnam, including the Law on Electronic Transactions 2023, the Law on Protection of Consumers’ Rights 2023, and Decree 52/2013/NĐ-CP (as amended by Decree 85/2021/NĐ-CP). Mandatory consumer rights in your jurisdiction remain unaffected.',
+          'In accordance with international AI transparency standards (including EU AI Act Article 50), every AI bot turn, meeting recap, and council synthesis in Zero Council is explicitly labeled in the interface as AI-generated content.',
+        ],
+      },
     ],
   },
   privacy: {
@@ -100,10 +107,10 @@ export const legalEn = {
         ],
       },
       {
-        heading: '5. Data retention and deletion',
+        heading: '5. Data retention, portability, and self-serve deletion',
         body: [
           'You can disconnect any provider API key, delete individual bots, or delete conversations directly inside the workspace at any time. Deleting a key removes its encrypted record from our database immediately.',
-          'To request full deletion of your account and associated workspace data (except minimal billing records required for payment reconciliation), email nguyenchithang2804@gmail.com from your registered account email.',
+          'In Account Settings, you can download a portable JSON archive of your account profile, custom bots, conversations, and receipts at any time, or permanently erase your account and associated workspace data directly in the app (or by emailing nguyenchithang2804@gmail.com). Minimal payment settlement records are retained only where required by tax and accounting law.',
         ],
       },
       {
@@ -116,6 +123,13 @@ export const legalEn = {
         heading: '7. Contact',
         body: [
           'For privacy questions, data access requests, or deletion requests, contact nguyenchithang2804@gmail.com.',
+        ],
+      },
+      {
+        heading: '8. Statutory rights under Vietnam Decree 13/2023/NĐ-CP, Personal Data Protection Law, GDPR, and CCPA/CPRA',
+        body: [
+          'Under Vietnam Decree 13/2023/NĐ-CP and the Personal Data Protection Law, as well as the EU/UK GDPR, you have the right to be informed, give or withdraw consent, access and export your personal data, rectify inaccurate records, restrict or object to processing, request erasure, and lodge a complaint with the competent data protection authority.',
+          'For California residents (CCPA/CPRA), Zero Council acts solely as a service provider for your workspace content, never sells or shares your personal information for cross-context behavioral advertising, and never discriminates against users who exercise their privacy rights.',
         ],
       },
     ],
@@ -184,7 +198,7 @@ export const legalEn = {
       {
         heading: '3. Managing your choices',
         body: [
-          'You can clear site cookies and local storage at any time in your browser settings. Clearing local storage resets your analytics consent choice and prompts you again on your next visit.',
+          'You can reopen the cookie banner at any time using the "Cookie preferences" button in the site footer to switch between "Necessary only" and "Accept analytics", or clear cookies and local storage in your browser settings.',
         ],
       },
       {

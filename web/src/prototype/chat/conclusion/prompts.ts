@@ -15,7 +15,7 @@ export const buildConclusionPrompt = (
   if (language === 'vi') {
     const system = [
       `Bạn là ${analyst.name}${personaHint ? ` (${personaHint})` : ''}.`,
-      'Nhiệm vụ của bạn là đọc toàn bộ đoạn hội thoại trong phòng chat và phân tích tất cả các câu trả lời để đưa ra kết luận tổng hợp cùng phân tích theo 3 hướng: Tốt (Good), Bình thường (Normal), và Xấu (Bad).',
+      'Nhiệm vụ của bạn là đọc toàn bộ đoạn hội thoại trong phòng chat và tổng hợp kết luận cùng 3 khung phân tích quyết định: (1) 3 nhánh kịch bản Tốt / Bình thường / Xấu, (2) Sáu chiếc mũ tư duy (Six Thinking Hats), và (3) Ma trận quyết định có trọng số (Decision Matrix).',
       'Trả về DUY NHẤT một JSON object hợp lệ theo đúng cấu trúc yêu cầu, không kèm markdown hay lời dẫn bên ngoài JSON.',
     ].join(' ');
 
@@ -46,6 +46,22 @@ export const buildConclusionPrompt = (
       '      "description": "Phân tích kịch bản theo hướng Xấu / rủi ro cần lường trước dựa trên đoạn chat",',
       '      "actions": ["Hành động phòng ngừa 1", "Hành động ứng phó 2"]',
       '    }',
+      '  },',
+      '  "hats": {',
+      '    "white": "Dữ kiện đã biết và dữ liệu còn thiếu cần kiểm chứng",',
+      '    "red": "Trực giác, tâm lý người dùng/đội ngũ và điểm gây lo ngại",',
+      '    "black": "Rủi ro lớn nhất, điểm nghẽn kỹ thuật/pháp lý hoặc khả năng thất bại",',
+      '    "yellow": "Lợi ích lớn nhất và đòn bẩy tăng trưởng khi thành công",',
+      '    "green": "Phương án sáng tạo hoặc hướng thử nghiệm thay thế gọn nhẹ hơn",',
+      '    "blue": "Quy trình chốt quyết định, mốc đo lường và điều kiện dừng"',
+      '  },',
+      '  "matrix": {',
+      '    "weights": { "cost": 3, "speed": 4, "risk": 4, "reversibility": 3 },',
+      '    "options": [',
+      '      { "id": "optionA", "label": "Triển khai toàn diện ngay", "scores": { "cost": 5, "speed": 8, "risk": 4, "reversibility": 4 } },',
+      '      { "id": "optionB", "label": "Thử nghiệm có kiểm soát (Pilot)", "scores": { "cost": 8, "speed": 7, "risk": 8, "reversibility": 9 } },',
+      '      { "id": "optionC", "label": "Tạm hoãn và thu thập thêm dữ liệu", "scores": { "cost": 9, "speed": 4, "risk": 6, "reversibility": 8 } }',
+      '    ]',
       '  }',
       '}',
     ].join('\n');
@@ -55,7 +71,7 @@ export const buildConclusionPrompt = (
 
   const system = [
     `You are ${analyst.name}${personaHint ? ` (${personaHint})` : ''}.`,
-    'Your task is to read the entire chat conversation and analyze all answers to produce a synthesized conclusion along with a 3-way scenario analysis: Good, Normal (Baseline), and Bad (Downside).',
+    'Your task is to read the entire chat conversation and synthesize a Chair conclusion across all 3 decision frameworks: (1) Good / Normal / Bad Scenario Branches, (2) Six Thinking Hats, and (3) Weighted Decision Matrix.',
     'Return ONLY a valid JSON object matching the requested schema, with no extra prose outside the JSON.',
   ].join(' ');
 
@@ -86,6 +102,22 @@ export const buildConclusionPrompt = (
     '      "description": "Analysis of the Bad / risk trajectory and pitfalls based on the chat answers",',
     '      "actions": ["Mitigation action 1", "Contingency action 2"]',
     '    }',
+    '  },',
+    '  "hats": {',
+    '    "white": "Known facts, metrics, and missing data to verify",',
+    '    "red": "Human intuition, user sentiment, and gut-level concerns",',
+    '    "black": "Downside risks, technical/legal failure modes, and blind spots",',
+    '    "yellow": "Upside leverage, compounding benefits, and best-case gains",',
+    '    "green": "Creative alternatives, lighter experiments, or unconventional options",',
+    '    "blue": "Decision governance, review checkpoint, and exit criteria"',
+    '  },',
+    '  "matrix": {',
+    '    "weights": { "cost": 3, "speed": 4, "risk": 4, "reversibility": 3 },',
+    '    "options": [',
+    '      { "id": "optionA", "label": "Full immediate rollout", "scores": { "cost": 5, "speed": 8, "risk": 4, "reversibility": 4 } },',
+    '      { "id": "optionB", "label": "Scoped pilot first", "scores": { "cost": 8, "speed": 7, "risk": 8, "reversibility": 9 } },',
+    '      { "id": "optionC", "label": "Hold and gather evidence", "scores": { "cost": 9, "speed": 4, "risk": 6, "reversibility": 8 } }',
+    '    ]',
     '  }',
     '}',
   ].join('\n');

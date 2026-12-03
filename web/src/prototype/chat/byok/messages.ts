@@ -32,18 +32,41 @@ export const HANDOFF_TOOL = {
   },
 } as const;
 
-/** Resolves a raw handoff target string from a tool call into valid roster bot IDs or `user`. */
+/** Resolves a raw handoff target string (single or comma/`@`-separated) from a tool call into valid roster bot IDs or `user`. */
 export const resolveTarget = (raw: string, roster: ChatBot[]): string[] => {
-  const wanted = raw.replace(/^@/, '').trim();
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  const wanted = trimmed.replace(/^@/, '').trim();
   if (!wanted) return [];
   if (/^(user|you)$/i.test(wanted)) return [USER_HANDLE];
   if (/^(all|everyone)$/i.test(wanted)) return roster.map((bot) => bot.id);
   const direct = roster.find((bot) => bot.id.toLowerCase() === wanted.toLowerCase());
   if (direct) return [direct.id];
-  const hit = findMentions(`@${wanted}`, aliasTable(roster)).find(
-    (m) => m.id !== USER_HANDLE && m.id !== RESUME_ALL
-  );
-  return hit ? [hit.id] : [];
+
+  const table = aliasTable(roster);
+  if (!/[,;\n]/.test(trimmed) && (trimmed.match(/@/g)?.length ?? 0) <= 1) {
+    const hit = findMentions(`@${wanted}`, table).find(
+      (m) => m.id !== USER_HANDLE && m.id !== RESUME_ALL
+    );
+    return hit ? [hit.id] : [];
+  }
+
+  const rawHits = trimmed.includes('@')
+    ? findMentions(trimmed, table).map((m) => m.id)
+    : trimmed.split(/[,;\n]+/).flatMap((chunk) => {
+        const part = chunk.replace(/^@/, '').trim();
+        if (!part) return [];
+        if (/^(user|you)$/i.test(part)) return [USER_HANDLE];
+        if (/^(all|everyone)$/i.test(part)) return roster.map((bot) => bot.id);
+        const exact = roster.find((bot) => bot.id.toLowerCase() === part.toLowerCase());
+        if (exact) return [exact.id];
+        const hit = findMentions(`@${part}`, table).find(
+          (m) => m.id !== USER_HANDLE && m.id !== RESUME_ALL
+        );
+        return hit ? [hit.id] : [];
+      });
+
+  return rawHits.filter((id, index, all) => id !== RESUME_ALL && all.indexOf(id) === index);
 };
 
 const imagesOf = (request: ChatTurnRequest) => {
@@ -132,7 +155,9 @@ const toMessages = (request: ChatTurnRequest) => {
     const modeCue =
       request.mode === 'panel'
         ? `Now it is your turn, ${request.bot.name}. Give your independent answer to the human.`
-        : `Now it is your turn, ${request.bot.name}. Critique and respond to the previous points.`;
+        : request.mode === 'chain'
+          ? `Now it is your turn, ${request.bot.name}. Build directly on the previous points and refine the plan.`
+          : `Now it is your turn, ${request.bot.name}. Critique and respond to the previous points.`;
     normalized.push({
       role: 'user',
       content: request.soloMode ? 'Continue.' : modeCue,

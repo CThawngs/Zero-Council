@@ -6,6 +6,10 @@ import { USER_HANDLE, type ChatMessage } from '../engine.ts';
 import { copy } from '../../i18n.ts';
 import type { AdvisorPersona, ApiKeyConfig, Language } from '../../types.ts';
 import type { Contribution } from '../../../lib/deliberation/types.ts';
+import {
+  buildDefaultDecisionMatrix,
+  buildDefaultThinkingHats,
+} from '../../../lib/deliberation/plan.ts';
 import type { ConclusionAnalysis } from './types.ts';
 
 const CONCLUSION_LOCALIZED = {
@@ -198,6 +202,23 @@ export const buildFallbackConclusion = (
   );
   const subtitle = analystSubtitle(analyst, language);
 
+  const defaultHats = buildDefaultThinkingHats(
+    {},
+    {
+      white: t.hatWhiteBody,
+      red: t.hatRedBody,
+      black: t.hatBlackBody,
+      yellow: t.hatYellowBody,
+      green: t.hatGreenBody,
+      blue: t.hatBlueBody,
+    }
+  );
+  const defaultMatrix = buildDefaultDecisionMatrix({
+    optionA: t.matrixOptionA,
+    optionB: t.matrixOptionB,
+    optionC: t.matrixOptionC,
+  });
+
   if (advisorMessages.length === 0) {
     return {
       analyst,
@@ -226,6 +247,8 @@ export const buildFallbackConclusion = (
           actions: [t.difficultActionOne, t.difficultActionTwo],
         },
       },
+      hats: defaultHats,
+      matrix: defaultMatrix,
     };
   }
 
@@ -281,5 +304,23 @@ export const buildFallbackConclusion = (
         actions: [t.difficultActionOne, t.difficultActionTwo],
       },
     },
+    hats: buildDefaultThinkingHats(
+      {
+        white: clip(firstAnswer, 200),
+        black: clip(lastAnswer, 200),
+        yellow: loc.goodDesc(clip(firstAnswer, 180)),
+        green: clip(middleAnswer, 200),
+        blue: t.chairRecommendation,
+      },
+      {
+        white: t.hatWhiteBody,
+        red: t.hatRedBody,
+        black: t.hatBlackBody,
+        yellow: t.hatYellowBody,
+        green: t.hatGreenBody,
+        blue: t.hatBlueBody,
+      }
+    ),
+    matrix: defaultMatrix,
   };
 };

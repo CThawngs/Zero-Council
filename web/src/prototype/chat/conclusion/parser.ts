@@ -6,6 +6,19 @@
  */
 
 import type { AdvisorPersona, Language, ScenarioBranch } from '../../types.ts';
+import type {
+  DecisionMatrix,
+  MatrixCriterionId,
+  ThinkingHatId,
+  ThinkingHatNote,
+} from '../../../lib/deliberation/types.ts';
+import {
+  HAT_ORDER,
+  MATRIX_CRITERIA_ORDER,
+  MATRIX_OPTION_ORDER,
+  clampScore,
+  clampWeight,
+} from '../../../lib/deliberation/plan.ts';
 import type { ConclusionAnalysis } from './types.ts';
 import { analystSubtitle } from './transcript.ts';
 
@@ -306,6 +319,92 @@ const extractPartialBranch = (
   };
 };
 
+const parseHats = (rawHats: unknown, fallbackHats: ThinkingHatNote[]): ThinkingHatNote[] => {
+  if (!rawHats || typeof rawHats !== 'object') return fallbackHats;
+  if (Array.isArray(rawHats)) {
+    return HAT_ORDER.map((id) => {
+      const fb = fallbackHats.find((h) => h.id === id)?.insight ?? '';
+      const entry = rawHats.find(
+        (item): item is Record<string, unknown> =>
+          Boolean(item && typeof item === 'object' && (item as { id?: unknown }).id === id)
+      );
+      return {
+        id,
+        insight: sanitizePlainField(entry?.insight ?? entry?.text, fb),
+      };
+    });
+  }
+  const map = rawHats as Record<string, unknown>;
+  return HAT_ORDER.map((id: ThinkingHatId) => {
+    const fb = fallbackHats.find((h) => h.id === id)?.insight ?? '';
+    return {
+      id,
+      insight: sanitizePlainField(map[id], fb),
+    };
+  });
+};
+
+const parseMatrix = (rawMatrix: unknown, fallbackMatrix: DecisionMatrix): DecisionMatrix => {
+  if (!rawMatrix || typeof rawMatrix !== 'object' || Array.isArray(rawMatrix)) {
+    return fallbackMatrix;
+  }
+  const m = rawMatrix as Record<string, unknown>;
+  const rawWeights =
+    m.weights && typeof m.weights === 'object' && !Array.isArray(m.weights)
+      ? (m.weights as Record<string, unknown>)
+      : null;
+  const rawCriteria = Array.isArray(m.criteria) ? m.criteria : null;
+
+  const criteria = MATRIX_CRITERIA_ORDER.map((id) => {
+    const fbWeight = fallbackMatrix.criteria.find((c) => c.id === id)?.weight ?? 3;
+    if (rawWeights && rawWeights[id] !== undefined) {
+      return { id, weight: clampWeight(rawWeights[id], fbWeight) };
+    }
+    if (rawCriteria) {
+      const hit = rawCriteria.find(
+        (item): item is Record<string, unknown> =>
+          Boolean(item && typeof item === 'object' && (item as { id?: unknown }).id === id)
+      );
+      if (hit && hit.weight !== undefined) {
+        return { id, weight: clampWeight(hit.weight, fbWeight) };
+      }
+    }
+    return { id, weight: fbWeight };
+  });
+
+  const rawOptions = Array.isArray(m.options) ? m.options : [];
+  const options = MATRIX_OPTION_ORDER.map((optId, idx) => {
+    const fbOpt = fallbackMatrix.options[idx] ?? {
+      id: optId,
+      scores: { cost: 5, speed: 5, risk: 5, reversibility: 5 },
+    };
+    const found =
+      rawOptions.find(
+        (item): item is Record<string, unknown> =>
+          Boolean(item && typeof item === 'object' && (item as { id?: unknown }).id === optId)
+      ) ??
+      (rawOptions[idx] && typeof rawOptions[idx] === 'object'
+        ? (rawOptions[idx] as Record<string, unknown>)
+        : undefined);
+    const rawScores =
+      found?.scores && typeof found.scores === 'object' && !Array.isArray(found.scores)
+        ? (found.scores as Record<string, unknown>)
+        : {};
+    const scores = {} as Record<MatrixCriterionId, number>;
+    for (const cId of MATRIX_CRITERIA_ORDER) {
+      scores[cId] = clampScore(rawScores[cId], fbOpt.scores[cId]);
+    }
+    const label = sanitizePlainField(found?.label, fbOpt.label ?? '');
+    return {
+      id: optId,
+      ...(label ? { label } : {}),
+      scores,
+    };
+  });
+
+  return { criteria, options };
+};
+
 /** Parses raw LLM conclusion text into a normalized `ConclusionAnalysis` object. */
 export const parseConclusionResponse = (
   rawText: string,
@@ -356,6 +455,8 @@ export const parseConclusionResponse = (
         normal: parseBranch(rawScenarios.normal, fallback.scenarios.normal),
         bad: parseBranch(rawScenarios.bad, fallback.scenarios.bad),
       },
+      hats: parseHats(parsed.hats, fallback.hats),
+      matrix: parseMatrix(parsed.matrix, fallback.matrix),
     };
   }
 
@@ -382,6 +483,8 @@ export const parseConclusionResponse = (
         normal: extractPartialBranch(slice, 'normal', subtitle, fallback.scenarios.normal),
         bad: extractPartialBranch(slice, 'bad', subtitle, fallback.scenarios.bad),
       },
+      hats: fallback.hats,
+      matrix: fallback.matrix,
     };
   }
 
