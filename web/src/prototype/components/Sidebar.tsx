@@ -24,6 +24,7 @@ import {
   MoreHorizontal,
   Pin,
   Plus,
+  Search,
   Settings,
   Users,
   UserStar,
@@ -96,6 +97,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobile = false, onClose }) => 
   const [groupsOpen, setGroupsOpen] = useState(true);
   const [botsOpen, setBotsOpen] = useState(true);
   const [sessionsOpen, setSessionsOpen] = useState(true);
+  const [groupQuery, setGroupQuery] = useState('');
   const [pruneReconcileTick, setPruneReconcileTick] = useState(0);
 
   const navRef = useRef<HTMLElement | null>(null);
@@ -326,6 +328,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobile = false, onClose }) => 
     await deleteConversationAndPruneOrg(groupId);
   };
 
+  const filteredGroups = useMemo(() => {
+    const q = groupQuery.trim().toLowerCase();
+    if (!q) return groupChats;
+    return groupChats.filter((group) => group.title.toLowerCase().includes(q));
+  }, [groupChats, groupQuery]);
+
   const activeGroupForMenu = menu
     ? groupChats.find((g) => g.id === menu.groupId) ?? null
     : null;
@@ -436,19 +444,46 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobile = false, onClose }) => 
               controls="sidebar-groups-list"
               toggleLabel={groupsOpen ? t.wsCollapse : t.wsExpand}
             />
+            {groupsOpen && groupChats.length > 1 && (
+              <label className="relative mb-2 block px-1">
+                <span className="sr-only">{t.groupChatsSearchLabel}</span>
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+                  aria-hidden="true"
+                />
+                <input
+                  id="sidebar-quick-filter"
+                  type="search"
+                  value={groupQuery}
+                  onChange={(event) => setGroupQuery(event.target.value)}
+                  placeholder={t.groupChatsSearchPlaceholder}
+                  className="min-h-9 w-full rounded-lg border border-border bg-surface py-1.5 pr-2.5 pl-8 text-base text-ink placeholder:text-ink-muted/70 outline-none focus:border-brass sm:text-xs"
+                />
+              </label>
+            )}
             {groupsOpen &&
               (groupChats.length === 0 ? (
                 <p className="px-3 py-1 text-xs leading-relaxed text-ink-muted">
                   {t.groupChatsEmpty}
                 </p>
+              ) : filteredGroups.length === 0 ? (
+                <p className="px-3 py-1 text-xs leading-relaxed text-ink-muted">
+                  {t.sidebarNoSearchResults}
+                </p>
               ) : (
                 <ul id="sidebar-groups-list" className="grid grid-cols-1 gap-1">
-                  {groupChats.map((group) => {
+                  {filteredGroups.map((group) => {
                     const isActive =
                       currentView === 'chat-room' && currentRoom?.conversationId === group.id;
                     const isRenaming = renamingGroupId === group.id;
                     const isPinned = pinnedSet.has(group.id);
                     const isMenuOpen = menu?.groupId === group.id;
+                    const lastMsg = group.messages[group.messages.length - 1];
+                    const needsUserReply = Boolean(
+                      lastMsg &&
+                        lastMsg.authorId !== 'user' &&
+                        (lastMsg.mentioned ?? []).includes('user')
+                    );
 
                     if (isRenaming) {
                       return (
@@ -553,6 +588,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobile = false, onClose }) => 
                               {fill(t.wsMembersCount, { count: group.roster.length })}
                             </span>
                           </span>
+                           {needsUserReply && (
+                            <span
+                              data-sidebar-needs-reply="true"
+                              className="shrink-0 rounded-full border border-sage/45 bg-sage/15 px-1.5 py-0.5 text-[9px] font-semibold text-ink"
+                            >
+                              @user
+                            </span>
+                          )}
                           {isPinned && (
                             <Pin
                               className="h-3 w-3 shrink-0 text-brass"

@@ -370,7 +370,12 @@ export function useConversations({
       kind: restored.kind,
       botId: restored.botId,
       title: restored.title,
-      mode: restored.mode === 'panel' ? 'panel' : 'round-robin',
+      mode:
+        restored.mode === 'panel'
+          ? 'panel'
+          : restored.mode === 'chain'
+            ? 'chain'
+            : 'round-robin',
       roster: restored.roster,
       messages: restored.messages,
       pending: restored.pending ?? [],

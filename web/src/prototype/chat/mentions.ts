@@ -32,6 +32,16 @@ export interface ChatUxCopy {
   failureSilent: string;
   failureUnknown: string;
   saveChanges: string;
+  activeSpeakerResponding: string;
+  handoffToUserBadge: string;
+  handoffToPeersPrefix: string;
+  quickReplyBot: string;
+  quickAgree: string;
+  quickChallenge: string;
+  aiOutputBadge: string;
+  invitePeerBadge: string;
+  invitePeerSubtitle: string;
+  needsYourReplyBanner: string;
 }
 
 export const CHAT_UX_COPY: Record<ChatLanguage, ChatUxCopy> = {
@@ -62,6 +72,16 @@ export const CHAT_UX_COPY: Record<ChatLanguage, ChatUxCopy> = {
     failureFatal: 'provider request failed',
     failureSilent: 'no response returned',
     failureUnknown: 'unexpected error',
+    activeSpeakerResponding: '{name} is responding…',
+    handoffToUserBadge: 'Waiting on your reply (@user)',
+    handoffToPeersPrefix: 'Floor →',
+    quickReplyBot: 'Reply @{name}',
+    quickAgree: 'Agree 👍',
+    quickChallenge: 'Challenge 👎',
+    aiOutputBadge: 'AI-generated',
+    invitePeerBadge: 'Start council',
+    invitePeerSubtitle: 'Combine with current bot in a multi-bot council room',
+    needsYourReplyBanner: '{name} tagged @user — waiting for your input to continue.',
   },
   vi: {
 
@@ -90,6 +110,16 @@ export const CHAT_UX_COPY: Record<ChatLanguage, ChatUxCopy> = {
     failureFatal: 'yêu cầu tới nhà cung cấp thất bại',
     failureSilent: 'không nhận được phản hồi',
     failureUnknown: 'lỗi không xác định',
+    activeSpeakerResponding: '{name} đang phản hồi…',
+    handoffToUserBadge: 'Đang chờ bạn phản hồi (@user)',
+    handoffToPeersPrefix: 'Chuyển lượt →',
+    quickReplyBot: 'Trả lời @{name}',
+    quickAgree: 'Đồng ý 👍',
+    quickChallenge: 'Phản biện 👎',
+    aiOutputBadge: 'Nội dung AI',
+    invitePeerBadge: 'Mở hội đồng',
+    invitePeerSubtitle: 'Kết hợp cùng bot hiện tại trong phòng hội đồng đa bot',
+    needsYourReplyBanner: '{name} đã gắn thẻ @user — đang chờ ý kiến của bạn để tiếp tục.',
   },
 };
 
@@ -215,6 +245,7 @@ export interface MentionCandidate {
   roleBadge?: string;
   colorHex?: string;
   connected?: boolean;
+  invitePeer?: boolean;
   searchTerms: string[];
 }
 
@@ -222,10 +253,12 @@ export const buildMentionCandidates = ({
   roster,
   isSolo,
   language,
+  peerBots = [],
 }: {
   roster: readonly MentionBotInput[];
   isSolo: boolean;
   language: ChatLanguage;
+  peerBots?: readonly MentionBotInput[];
 }): MentionCandidate[] => {
   const ux = CHAT_UX_COPY[language];
   const candidates: MentionCandidate[] = [];
@@ -274,6 +307,32 @@ export const buildMentionCandidates = ({
     roleBadge: ux.mentionUserBadge,
     searchTerms: ['user', 'you', 'me', 'human', 'ban', 'bạn', 'nguoi dung', 'người dùng', 'toi', 'tôi'],
   });
+
+  if (isSolo && peerBots.length > 0) {
+    const seatedIds = new Set(roster.map((b) => b.id));
+    for (const peer of peerBots) {
+      if (peer.locked || seatedIds.has(peer.id)) continue;
+      const withoutArticle = peer.name.replace(/^(the|a|an)\s+/i, '').trim();
+      candidates.push({
+        id: peer.id,
+        kind: 'bot',
+        handle: peer.name,
+        label: peer.name,
+        subtitle: ux.invitePeerSubtitle,
+        roleBadge: ux.invitePeerBadge,
+        colorHex: peer.colorHex,
+        connected: peer.connected,
+        invitePeer: true,
+        searchTerms: [
+          peer.name,
+          withoutArticle,
+          peer.archetype ?? '',
+          peer.providerLabel ?? '',
+          peer.modelLabel ?? '',
+        ].filter(Boolean),
+      });
+    }
+  }
 
   return candidates;
 };

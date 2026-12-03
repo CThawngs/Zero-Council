@@ -115,7 +115,13 @@ export function useRoomConclusion({
     setCurrentView('room-summary');
   };
 
-  const openRoomConclusion = () => {
+  const openRoomConclusion = (options?: { stayInRoom?: boolean } | unknown) => {
+    const stayInRoom = Boolean(
+      options &&
+        typeof options === 'object' &&
+        'stayInRoom' in options &&
+        (options as { stayInRoom?: boolean }).stayInRoom === true
+    );
     if (!currentRoom || isDeliberating) return;
     const wasRunning = roomAbortRef.current !== null;
     roomAbortRef.current?.abort();
@@ -145,7 +151,12 @@ export function useRoomConclusion({
     ).trim();
     const promptText = (firstUserMessage || topic).trim();
     const roomMessages = [...currentRoom.messages];
-    const mode: CommunicationMode = currentRoom.mode === 'panel' ? 'independent' : 'debate';
+    const mode: CommunicationMode =
+      currentRoom.mode === 'panel'
+        ? 'independent'
+        : currentRoom.mode === 'chain'
+          ? 'chain'
+          : 'debate';
 
     void (async () => {
       const controller = new AbortController();
@@ -175,7 +186,8 @@ export function useRoomConclusion({
           chair: analysis.chair,
           frameworkOutput: {
             kind: 'scenarios',
-            matrix: null,
+            matrix: analysis.matrix,
+            hats: analysis.hats,
           },
         };
 
@@ -191,12 +203,16 @@ export function useRoomConclusion({
           advisors: seated,
           rounds: [round],
           scenarios: analysis.scenarios,
+          hats: analysis.hats,
+          matrix: analysis.matrix,
         };
 
         setSessions((value) => [session, ...value]);
         setCurrentSessionId(session.id);
         setSelectedRoundIndex(1);
-        setCurrentView('session-concluded');
+        if (!stayInRoom) {
+          setCurrentView('session-concluded');
+        }
       } catch (err) {
         if (
           controller.signal.aborted ||

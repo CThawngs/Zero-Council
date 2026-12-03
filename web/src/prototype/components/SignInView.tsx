@@ -141,6 +141,7 @@ export const SignInView: React.FC = () => {
                   placeholder={t.emailPlaceholder}
                   required
                   disabled={anyBusy}
+                  className="text-base sm:text-sm"
                   style={{ paddingLeft: '2.25rem' }}
                   autoComplete="email"
                 />
@@ -177,6 +178,7 @@ export const SignInView: React.FC = () => {
                   placeholder={t.authYourPassword}
                   required
                   disabled={anyBusy}
+                  className="text-base sm:text-sm"
                   style={{ paddingLeft: '2.25rem', paddingRight: '3.5rem' }}
                   autoComplete="current-password"
                 />

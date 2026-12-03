@@ -4,6 +4,7 @@
 
 import type { TurnFailureReason } from '../engine.ts';
 import type { AdvisorPersona, ScenarioBranch } from '../../types.ts';
+import type { DecisionMatrix, ThinkingHatNote } from '../../../lib/deliberation/types.ts';
 
 /** Structured error thrown when live AI conclusion synthesis cannot complete. */
 export class ConclusionAnalysisError extends Error {
@@ -36,4 +37,6 @@ export interface ConclusionAnalysis {
     normal: ScenarioBranch;
     bad: ScenarioBranch;
   };
+  hats: ThinkingHatNote[];
+  matrix: DecisionMatrix;
 }

@@ -11,6 +11,7 @@ import { localizePersona } from '../data/catalog';
 import { resolveRosterMembers, resolveSelectedBotId } from '../bot-settings-panel-logic';
 import { BotEditor } from './bot-settings/BotEditor';
 import { RoomEditor } from './bot-settings/RoomEditor';
+import { RoomSynthesisTab } from './bot-settings/RoomSynthesisTab';
 import {
   Initial,
   SectionTitle,
@@ -29,6 +30,7 @@ const PanelBody: React.FC<{
   const { bots, personas, language, openFirstBotOrWizard, t } = useApp();
   const isSolo = room.kind === 'solo' || room.roster.length === 1;
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [panelTab, setPanelTab] = useState<'settings' | 'synthesis'>('settings');
 
   const presetNames = useMemo(
     () =>
@@ -89,35 +91,70 @@ const PanelBody: React.FC<{
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden px-4 py-5">
-        {!isSolo && (
-          <RoomEditor
-            room={room}
-            members={members}
-            activeBotId={activeBotId}
-            onSelect={setSelectedId}
-          />
-        )}
+      <div className="grid shrink-0 grid-cols-2 gap-1.5 border-b border-border bg-surface/60 px-4 py-2">
+        <button
+          type="button"
+          data-bot-settings-tab="settings"
+          aria-pressed={panelTab === 'settings'}
+          onClick={() => setPanelTab('settings')}
+          className={`min-h-9 truncate rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+            panelTab === 'settings'
+              ? 'border-brass bg-brass/15 text-ink'
+              : 'border-border bg-surface text-ink-muted hover:text-ink'
+          }`}
+        >
+          {isSolo ? t.wsPanelTitleSolo : t.wsPanelTitleGroup}
+        </button>
+        <button
+          type="button"
+          data-bot-settings-tab="synthesis"
+          aria-pressed={panelTab === 'synthesis'}
+          onClick={() => setPanelTab('synthesis')}
+          className={`min-h-9 truncate rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+            panelTab === 'synthesis'
+              ? 'border-brass bg-brass/15 text-ink'
+              : 'border-border bg-surface text-ink-muted hover:text-ink'
+          }`}
+        >
+          {t.fixtureSynthesis}
+        </button>
+      </div>
 
-        {activeBot ? (
-          <section
-            data-bot-settings-bot={activeBot.id}
-            className={`space-y-4 ${!isSolo ? 'border-t border-border pt-6' : ''}`}
-          >
-            {!isSolo && (
-              <div className="flex min-w-0 items-center gap-2.5">
-                <Initial name={activeBot.name} size="sm" />
-                <SectionTitle>
-                  {t.wsBotSection} · {activeBot.name}
-                </SectionTitle>
-              </div>
-            )}
-            <BotEditor key={botSignature} bot={activeBot} onDeleted={handleDeleted} />
-          </section>
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden px-4 py-5">
+        {panelTab === 'synthesis' ? (
+          <RoomSynthesisTab room={room} />
         ) : (
-          <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-ink-muted">
-            {t.wsSelectBotPrompt}
-          </p>
+          <>
+            {!isSolo && (
+              <RoomEditor
+                room={room}
+                members={members}
+                activeBotId={activeBotId}
+                onSelect={setSelectedId}
+              />
+            )}
+
+            {activeBot ? (
+              <section
+                data-bot-settings-bot={activeBot.id}
+                className={`space-y-4 ${!isSolo ? 'border-t border-border pt-6' : ''}`}
+              >
+                {!isSolo && (
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <Initial name={activeBot.name} size="sm" />
+                    <SectionTitle>
+                      {t.wsBotSection} · {activeBot.name}
+                    </SectionTitle>
+                  </div>
+                )}
+                <BotEditor key={botSignature} bot={activeBot} onDeleted={handleDeleted} />
+              </section>
+            ) : (
+              <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-ink-muted">
+                {t.wsSelectBotPrompt}
+              </p>
+            )}
+          </>
         )}
       </div>
     </>

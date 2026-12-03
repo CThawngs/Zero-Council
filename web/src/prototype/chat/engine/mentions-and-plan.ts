@@ -166,6 +166,7 @@ export const buildContext = (
 /**
  * Computes which advisors speak for this user message and in what order:
  * - `panel` (Independent): everyone in join order, closing on the final speaker.
+ * - `chain` (Sequential Build-On): named `@mention`s first, else join order `1 → N` so each advisor extends the prior step.
  * - `round-robin` (Debate): named `@mention`s first, else round-robin from the last speaker.
  */
 export const planSpeakers = ({
@@ -194,6 +195,13 @@ export const planSpeakers = ({
   if (mentioned.length > 0) {
     return {
       speakers: mentioned.map((id) => roster.find((bot) => bot.id === id)).filter((bot): bot is ChatBot => Boolean(bot)),
+      closes: false,
+    };
+  }
+
+  if (mode === 'chain') {
+    return {
+      speakers: [...roster],
       closes: false,
     };
   }

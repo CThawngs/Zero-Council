@@ -101,7 +101,8 @@ export const validateCreateConversation = (
       : kind === 'group'
         ? copy[lang].defaultGroupTitle
         : copy[lang].defaultSoloTitle;
-  const mode: ChatMode = input?.mode === 'panel' ? 'panel' : 'round-robin';
+  const mode: ChatMode =
+    input?.mode === 'panel' ? 'panel' : input?.mode === 'chain' ? 'chain' : 'round-robin';
   const roster = Array.isArray(input?.roster)
     ? [...new Set(input.roster.filter((id): id is string => typeof id === 'string' && id.trim().length > 0).map((id) => id.trim()))]
     : [];
@@ -217,7 +218,7 @@ const fromDbRow = (row: DbRow): ConversationRecord | null => {
     kind,
     ...(typeof meta.botId === 'string' ? { botId: meta.botId } : {}),
     title: row.title,
-    mode: meta.mode === 'panel' ? 'panel' : 'round-robin',
+    mode: meta.mode === 'panel' ? 'panel' : meta.mode === 'chain' ? 'chain' : 'round-robin',
     roster,
     messages: sanitizeMessages(meta.messages),
     turns: typeof meta.turns === 'number' ? meta.turns : 0,
@@ -323,7 +324,9 @@ export const updateConversation = async (
       ? patch.title.trim().slice(0, 140)
       : current.title;
   const nextMode: ChatMode =
-    patch.mode === 'panel' || patch.mode === 'round-robin' ? patch.mode : current.mode;
+    patch.mode === 'panel' || patch.mode === 'round-robin' || patch.mode === 'chain'
+      ? patch.mode
+      : current.mode;
   const nextRoster = Array.isArray(patch.roster)
     ? [...new Set(patch.roster.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).map((item) => item.trim()))]
     : current.roster;

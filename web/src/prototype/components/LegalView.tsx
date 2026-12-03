@@ -9,6 +9,7 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { Toast } from './Toast';
 import { AnalyticsLoader, CookieNotice } from './CookieNotice';
+import { getOperatorDisclosure } from '@/lib/legal/operatorInfo';
 
 interface LegalViewProps {
   documentSlug?: LegalDocument;
@@ -40,6 +41,7 @@ export const LegalView: React.FC<LegalViewProps> = ({ documentSlug, standalone =
 
   const docCopy = t.legal[activeDoc];
   const otherDocuments = LEGAL_DOCUMENTS.filter((item) => item !== activeDoc);
+  const operator = activeDoc === 'contact' ? getOperatorDisclosure() : null;
 
   const content = (
     <div className="mx-auto w-full max-w-6xl">
@@ -78,6 +80,83 @@ export const LegalView: React.FC<LegalViewProps> = ({ documentSlug, standalone =
           </header>
 
           <p className="mt-6 text-base leading-relaxed text-ink">{docCopy.intro}</p>
+
+          {operator ? (
+            <section
+              id="operator-disclosure-card"
+              className="mt-6 rounded-2xl border border-border bg-surface p-5"
+              aria-labelledby="operator-disclosure-heading"
+            >
+              <h2 id="operator-disclosure-heading" className="text-base font-extrabold text-ink">
+                {t.operatorCardTitle}
+              </h2>
+              <dl className="mt-3 grid gap-2.5 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                    {t.operatorEntityLabel}
+                  </dt>
+                  <dd className="mt-0.5 font-medium text-ink">
+                    {operator.legalEntityName ?? operator.brandName}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                    {t.operatorEmailLabel}
+                  </dt>
+                  <dd className="mt-0.5 font-medium text-ink">{operator.supportEmail}</dd>
+                </div>
+                {operator.taxId ? (
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                      {t.operatorTaxIdLabel}
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-ink">{operator.taxId}</dd>
+                  </div>
+                ) : null}
+                {operator.legalRepresentative ? (
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                      {t.operatorRepLabel}
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-ink">{operator.legalRepresentative}</dd>
+                  </div>
+                ) : null}
+                {operator.registeredAddress ? (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                      {t.operatorAddressLabel}
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-ink">{operator.registeredAddress}</dd>
+                  </div>
+                ) : null}
+                {operator.supportPhone ? (
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                      {t.operatorPhoneLabel}
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-ink">{operator.supportPhone}</dd>
+                  </div>
+                ) : null}
+                {operator.moitBadgeUrl ? (
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                      {t.operatorMoitVerified}
+                    </dt>
+                    <dd className="mt-0.5">
+                      <a
+                        href={operator.moitBadgeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-brass underline-offset-2 hover:underline"
+                      >
+                        {operator.moitBadgeUrl}
+                      </a>
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+            </section>
+          ) : null}
 
           <div className="mt-8 space-y-8">
             {docCopy.sections.map((section) => (

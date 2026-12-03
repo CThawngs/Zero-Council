@@ -1,6 +1,6 @@
 # FEATURE_MAP — Zero Council (Production Architecture Inventory)
 
-Truthful capability and verification inventory for **Zero Council** on `feat/production-launch-hardening`. Every status below reflects shipped, tested code in `web/src/**` and `tests/*.test.mjs` — zero placeholder mocks or unbuilt marketing claims.
+Truthful capability and verification inventory for **Zero Council**. Every status below reflects shipped, tested code in `web/src/**` and `tests/*.test.mjs` — zero placeholder mocks or unbuilt marketing claims.
 
 ---
 
@@ -36,10 +36,10 @@ Truthful capability and verification inventory for **Zero Council** on `feat/pro
 | Custom AI bots (name, system prompt, provider, verified model, color) | ✅ Shipped | `BotWizardView.tsx`, `PersonasView.tsx`, `/api/bots` (`tests/bots-and-conversations.test.mjs`) |
 | Solo 1-on-1 multi-thread conversations | ✅ Shipped | `components/ChatRoomView.tsx` + `components/chat-room/ChatRoomHeader.tsx` thread switcher, inline rename, and persistence |
 | Group Councils (2–8 bots capped by plan: Free `2`, Pro `4`, Ultra `8`) | ✅ Shipped | `JoinRoomModal.tsx`, `lib/deliberation/plan.ts`, automatic lock/unlock on plan downgrade/upgrade (`tests/deliberation.test.mjs`) |
-| Independent (`panel`) & Debate (`round-robin`) deliberation modes | ✅ Shipped | `prototype/chat/engine.ts` (`tests/chat-engine.test.mjs`, `tests/engine-v2.test.mjs`) |
-| Structured A2A handoffs (`message_agent`), `@mention`, `@all`, `stop @bot`, `[SILENT]` | ✅ Shipped | Structured tool-call routing; prose `@name` mentions never trigger accidental handoffs (`tests/chat-engine.test.mjs`, `tests/mentions.test.mjs`) |
-| Real cancellation (`AbortController`), per-turn timeout (55s), inline retry cards | ✅ Shipped | `useRoomMessaging.ts` + `ChatMessageItem.tsx` (`#chat-turn-error-card`) |
-| Room Summary & AI Chair Conclusion (Good / Normal / Bad scenarios) | ✅ Shipped | `RoomSummaryView.tsx`, `SessionConcludedView.tsx`, `prototype/chat/conclusion/` (`tests/room-summary-conclusion.test.mjs`) |
+| Independent (`panel`), Debate (`round-robin`), and Chain (`chain`) deliberation modes | ✅ Shipped | `prototype/chat/engine.ts`, `ChatRoomHeader.tsx`, `JoinRoomModal.tsx`, `RoomEditor.tsx` (`tests/chat-modes.test.mjs`, `tests/v2-a2a-chain-and-mentions.test.mjs`) |
+| Structured A2A handoffs (`message_agent`), `@mention`, `@all`, `@user` awaiting-reply UX, `stop @bot`, `[SILENT]`, solo-to-council `@PeerBot` quick-start | ✅ Shipped | Structured tool-call routing + toolless fallback recovery + inline handoff badges (`tests/chat-engine.test.mjs`, `tests/group-chat-mentions.test.mjs`, `tests/v2-a2a-chain-and-mentions.test.mjs`) |
+| Real cancellation (`AbortController`), per-turn timeout (55s), live `@Bot` active-speaker badge, inline retry cards | ✅ Shipped | `useRoomMessaging.ts` + `ChatTranscriptLog.tsx` + `ChatMessageItem.tsx` (`#chat-turn-error-card`) |
+| Room Summary, Inline Workspace Synthesis & 3 Decision Frameworks (Scenario Branches, Six Thinking Hats, live-weighted Decision Matrix) | ✅ Shipped | `FrameworkPanel.tsx`, `BotSettingsPanel.tsx` (`RoomSynthesisTab.tsx`), `lib/deliberation/plan.ts`, `prototype/chat/conclusion/` (`tests/v2-frameworks-matrix-hats.test.mjs`) |
 
 ---
 
@@ -47,7 +47,7 @@ Truthful capability and verification inventory for **Zero Council** on `feat/pro
 
 | Capability | Status | Implementation & Verification |
 |---|---|---|
-| Document attachments (`docx`, `xlsx`, `pptx`, `txt`, `md`, `csv`, `tsv`, `json`, `log`) | ✅ Shipped | Zero-dependency browser ZIP+XML & text extraction (`prototype/chat/read-file-web.ts`, `tests/read-file-web.test.mjs`) |
+| Document attachments (`pdf`, `docx`, `xlsx`, `pptx`, `txt`, `md`, `csv`, `tsv`, `json`, `log`) | ✅ Shipped | Zero-dependency browser PDF deflate stream & ZIP+XML text extraction (`prototype/chat/read-file-web.ts`, `tests/read-file-web.test.mjs`) |
 | Vision image attachments (`png`, `jpg`, `webp`, `gif`, `heic`) | ✅ Shipped | Client canvas resize ≤1568px & JPEG re-encode (strips EXIF) (`prototype/chat/read-image-web.ts`, `tests/attach-image.test.mjs`) |
 | Video keyframe extraction (`mp4`, `webm`, `mov`) | ✅ Shipped | Sampled frame extraction for vision models (`prototype/chat/read-video-web.ts`) |
 | SSRF-guarded URL attachment reader | ✅ Shipped | `POST /api/read-link` + `lib/deliberation/read-link.ts` (`tests/read-link.test.mjs`, `tests/read-link-web.test.mjs`) |
@@ -79,12 +79,12 @@ Truthful capability and verification inventory for **Zero Council** on `feat/pro
 | Light / Dark editorial theme with WCAG 2.1 AA contrast (≥ 4.5:1) | ✅ Shipped | `web/src/app/globals.css` + `prototype/theme.ts` (`tests/ui-theme-i18n.test.mjs`) |
 | Atmospheric Editorial Chamber landing scroll-story (full-bleed soft ambient field, volumetric camera-facing 3D `CouncilOrb`, desktop sticky `#how-it-works` split-story, static mobile & `prefers-reduced-motion` fallbacks) | ✅ Shipped | `OverviewView.tsx`, `CouncilOrb.tsx`, `Reveal.tsx`, `web/src/app/globals.css` (`tests/scroll-story-ui.test.mjs`) |
 | Technical SEO (`canonical`, `hreflang`, OpenGraph, JSON-LD `@graph`, `sitemap.xml`, `robots.txt`, `llms.txt`) | ✅ Shipped | `web/src/lib/seo.ts` (`tests/seo.test.mjs`) |
-| 7 bilingual legal documents (Terms, Privacy, Refund, Cookies, Acceptable Use, Disclaimer, Contact) + Cookie consent | ✅ Shipped | `prototype/i18n/legal-{en,vi}.ts`, `LegalView.tsx`, `CookieNotice.tsx` |
+| 7 bilingual legal documents + Sign-up consent gate + Footer Cookie preferences + Self-serve Data Export (`/api/account/export`) & Account Deletion (`/api/account`) | ✅ Shipped | Vietnam (`NĐ 13/2023/NĐ-CP`, `NĐ 52/2013/NĐ-CP`, Consumer Law 2023) & Global (`GDPR`, `CCPA/CPRA`, `EU AI Act Art. 50`) (`LegalView.tsx`, `AccountView.tsx`, `SignUpView.tsx`, `tests/v2-legal-account-compliance.test.mjs`) |
 
 ---
 
 ## 7. Known Boundaries (Documented By Design)
 
 - **No recurring subscription auto-charge**: Pro and Ultra are one-time 30-day passes settled in VND via PayOS; expired passes automatically revert active bot/council caps to Free without deleting saved bots or history.
-- **Attachment size & format guardrails**: Files are capped at `10 MB` and `30,000` extracted characters per document (`MAX_FILE_TEXT`), up to `4` resized images per message. Legacy binary Office files (`.doc`, `.xls`, `.ppt`) and `.pdf` uploads report explicit guidance rather than failing silently (no server-side file upload or OCR).
+- **Attachment size & format guardrails**: Files are capped at `10 MB` and `30,000` extracted characters per document (`MAX_FILE_TEXT`), up to `4` resized images per message. Legacy binary Office files (`.doc`, `.xls`, `.ppt`) and password-encrypted or image-only scanned PDFs report explicit localized guidance rather than failing silently (no server-side OCR).
 - **Non-professional-advice boundary**: Zero Council is a structured multi-perspective thinking tool, never a substitute for licensed legal, medical, financial, or tax professionals.

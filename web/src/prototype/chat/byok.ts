@@ -9,8 +9,11 @@
  */
 
 import {
+  RESUME_ALL,
   SILENT_TOKEN,
   USER_HANDLE,
+  aliasTable,
+  findMentions,
   type BotGenerator,
   type BotTurn,
   type ChatTurnRequest,
@@ -69,7 +72,12 @@ export const byokGenerator =
         : protocol === 'google'
           ? requestGoogle
           : requestOpenAi;
-    const { text, target, attempted } = await call(credentials, baseUrl, request, persona);
+    const { text, target, attempted, toollessFallback } = await call(
+      credentials,
+      baseUrl,
+      request,
+      persona
+    );
 
     if (request.soloMode) {
       if (!text || text === SILENT_TOKEN) return { text: '', handoffs: [], silent: true };
@@ -79,7 +87,21 @@ export const byokGenerator =
     const candidates = request.isClosing
       ? []
       : (request.handoffTargets ?? request.waiting).filter((bot) => bot.id !== request.bot.id);
-    const handoffs = target ? resolveTarget(target, candidates) : [];
+    let handoffs = target ? resolveTarget(target, candidates) : [];
+    if (toollessFallback && handoffs.length === 0 && text && text !== SILENT_TOKEN) {
+      const closingLine =
+        text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .at(-1) ?? '';
+      const fallbackHits = findMentions(closingLine, aliasTable(candidates))
+        .map((hit) => hit.id)
+        .filter((id, idx, all) => id !== RESUME_ALL && all.indexOf(id) === idx);
+      if (fallbackHits.length > 0) {
+        handoffs = fallbackHits;
+      }
+    }
     if (attempted && handoffs.length === 0) handoffs.push(USER_HANDLE);
 
     // Preserve structured handoffs on tool-only turns (empty text), while explicit [SILENT] drops them.

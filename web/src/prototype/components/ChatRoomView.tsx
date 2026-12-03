@@ -34,6 +34,8 @@ export const ChatRoomView: React.FC = () => {
     currentRoom,
     roomRosterPartition,
     conversations,
+    createGroupChat,
+    isBotDisabled,
     renameConversation,
     sendMessage,
     clearRoom,
@@ -135,6 +137,28 @@ export const ChatRoomView: React.FC = () => {
     [activeRoster, isPersonaConnected]
   );
 
+  const peerBotInputs = useMemo(() => {
+    if (!isSolo) return [];
+    const seatedIds = new Set(roster.map((p) => p.id));
+    return personas
+      .filter((persona) => persona.id.startsWith('bot:') && !seatedIds.has(persona.id))
+      .map((persona) => ({
+        id: persona.id,
+        name: persona.name,
+        archetype: persona.archetype,
+        providerLabel: providerLabel(persona.provider),
+        modelLabel: modelLabel(persona.model),
+        colorHex: persona.colorHex,
+        connected: apiKeys.some(
+          (item) =>
+            item.provider === persona.provider &&
+            item.connected &&
+            (Boolean(item.hasKey) || Boolean(getProviderSecret(item.provider)))
+        ),
+        locked: isBotDisabled(persona.id.slice(4)),
+      }));
+  }, [isSolo, roster, personas, apiKeys, getProviderSecret, isBotDisabled]);
+
   const mentionCandidates = useMemo(
     () =>
       buildMentionCandidates({
@@ -150,8 +174,9 @@ export const ChatRoomView: React.FC = () => {
         })),
         isSolo,
         language,
+        peerBots: peerBotInputs,
       }),
-    [roster, isPersonaConnected, disabledSet, isSolo, language]
+    [roster, isPersonaConnected, disabledSet, isSolo, language, peerBotInputs]
   );
 
   const completedHandles = useMemo(
@@ -264,6 +289,17 @@ export const ChatRoomView: React.FC = () => {
 
   const selectMentionCandidate = (candidate: MentionCandidate) => {
     if (!mentionMatch) return;
+    if (candidate.invitePeer && isSolo && roster[0]) {
+      const peerPersona = personas.find((p) => p.id === candidate.id);
+      if (peerPersona) {
+        setDraft('');
+        setCursorPos(0);
+        setDismissedAtStart(null);
+        setActiveMentionIdx(0);
+        void createGroupChat([roster[0], peerPersona], 'round-robin');
+        return;
+      }
+    }
     const next = applyMentionReplacement(draft, mentionMatch, candidate.handle);
     setDraft(next.text);
     setCursorPos(next.cursor);

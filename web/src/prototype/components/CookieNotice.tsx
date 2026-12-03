@@ -44,6 +44,21 @@ export const writeAnalyticsConsent = (value: AnalyticsConsent): void => {
   } catch {
     /* blocked storage: the choice simply does not persist, and we ask again next visit */
   }
+  if (value !== 'granted' && typeof document !== 'undefined') {
+    document.querySelectorAll('script[data-zc-analytics]').forEach((node) => node.remove());
+  }
+  emitAnalyticsConsentChange();
+};
+
+export const resetAnalyticsConsent = (): void => {
+  try {
+    localStorage.removeItem(ANALYTICS_CONSENT_KEY);
+  } catch {
+    /* ignore storage errors */
+  }
+  if (typeof document !== 'undefined') {
+    document.querySelectorAll('script[data-zc-analytics]').forEach((node) => node.remove());
+  }
   emitAnalyticsConsentChange();
 };
 

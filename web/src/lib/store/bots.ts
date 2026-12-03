@@ -183,3 +183,24 @@ export const deleteBot = async (email: string, id: string): Promise<boolean> => 
   await writeAll(data);
   return true;
 };
+
+export const deleteAllBots = async (email: string): Promise<number> => {
+  assertStoreAvailable();
+  const key = normalizeEmail(email);
+  if (supabaseConfig()) {
+    const rows = await request(`zc_agents?user_email=eq.${encodeURIComponent(key)}`, {
+      method: 'DELETE',
+    });
+    return (rows as unknown[]).length;
+  }
+  const data = await readAll();
+  let removed = 0;
+  for (const k of Object.keys(data)) {
+    if (k.startsWith(`${key}|`)) {
+      delete data[k];
+      removed += 1;
+    }
+  }
+  if (removed > 0) await writeAll(data);
+  return removed;
+};

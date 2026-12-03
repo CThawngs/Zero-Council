@@ -17,7 +17,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { USER_HANDLE } from '../../chat/engine';
+import { USER_HANDLE, type ChatMode } from '../../chat/engine';
 import type { CHAT_UX_COPY } from '../../chat/mentions';
 import { useApp } from '../../context/AppContext';
 import type { ChatRoomState } from '../../context/types';
@@ -77,6 +77,7 @@ export const ChatRoomHeader: React.FC<ChatRoomHeaderProps> = ({
   const {
     stopRoom,
     wrapUpRoom,
+    updateGroupChat,
     openBotChat,
     createSoloThread,
     deleteConversationById,
@@ -91,111 +92,144 @@ export const ChatRoomHeader: React.FC<ChatRoomHeaderProps> = ({
 
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface/95 px-3 py-2.5 sm:px-5 sm:py-3">
-        <div className="flex min-w-[13rem] flex-1 items-center gap-2.5 overflow-hidden sm:min-w-[16rem]">
-          <div className="flex shrink-0 -space-x-2" aria-hidden="true">
-            {visibleAvatars.map((persona) => (
-              <span
-                key={persona.id}
-                className={`rounded-full ring-2 ring-surface ${
-                  disabledSet.has(persona.id) ? 'opacity-45 grayscale' : ''
-                }`}
-              >
-                <Avatar name={persona.name} color={persona.colorHex} size="sm" />
-              </span>
-            ))}
-            {overflowCount > 0 && (
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-surface-2 text-[10px] font-semibold text-ink ring-2 ring-surface">
-                +{overflowCount}
-              </span>
-            )}
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
-              <span
-                className={`h-2 w-2 shrink-0 rounded-full ${
-                  isRunning
-                    ? 'animate-pulse bg-brass'
-                    : soloBotLocked
-                      ? 'bg-terracotta'
-                      : 'bg-sage'
-                }`}
-                aria-hidden="true"
-              />
-              <h1 className="truncate font-serif text-base leading-tight text-ink sm:text-lg">
-                {currentRoom.title}
-              </h1>
-              <span className="badge-neutral inline-flex shrink-0 text-[10px]">
-                {isSolo ? t.soloBadge : t.groupBadge.replace('{count}', String(roster.length))}
-              </span>
-              {!isSolo && (
-                <span className="badge-neutral inline-flex shrink-0 text-[10px]">
-                  {currentRoom.mode === 'panel' ? t.modeIndependentTitle : t.modeDebateTitle}
+      <header className="border-b border-border bg-surface/95 px-3 py-2 sm:px-5 sm:py-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden sm:gap-2.5">
+            <div className="hidden shrink-0 -space-x-2 min-[400px]:flex" aria-hidden="true">
+              {visibleAvatars.map((persona) => (
+                <span
+                  key={persona.id}
+                  className={`rounded-full ring-2 ring-surface ${
+                    disabledSet.has(persona.id) ? 'opacity-45 grayscale' : ''
+                  }`}
+                >
+                  <Avatar name={persona.name} color={persona.colorHex} size="sm" />
+                </span>
+              ))}
+              {overflowCount > 0 && (
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-surface-2 text-[10px] font-semibold text-ink ring-2 ring-surface">
+                  +{overflowCount}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 truncate text-[11px] text-ink-muted">
-              {roster
-                .map((persona) =>
-                  disabledSet.has(persona.id)
-                    ? `${persona.name} (${t.botDisabledBadge})`
-                    : persona.name
-                )
-                .join(', ')}
-            </p>
+
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                isRunning
+                  ? 'animate-pulse bg-brass'
+                  : soloBotLocked
+                    ? 'bg-terracotta'
+                    : 'bg-sage'
+              }`}
+              aria-hidden="true"
+            />
+            <h1 className="min-w-0 flex-1 truncate font-serif text-base leading-tight text-ink sm:text-lg">
+              {currentRoom.title}
+            </h1>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            {isRunning && (
+              <button
+                type="button"
+                onClick={stopRoom}
+                aria-label={t.chatStop}
+                title={t.chatStop}
+                className="button-secondary min-h-9 min-w-9 justify-center px-2 text-xs sm:min-h-8 sm:min-w-0 sm:px-2.5"
+              >
+                <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">{t.chatStop}</span>
+              </button>
+            )}
+            {!isSolo && (
+              <button
+                type="button"
+                onClick={wrapUpRoom}
+                disabled={!currentRoom.messages.some((message) => message.authorId !== USER_HANDLE)}
+                aria-label={t.chatWrapUp}
+                title={t.chatWrapUpHint}
+                className="button-secondary min-h-9 min-w-9 justify-center px-2 text-xs disabled:opacity-45 sm:min-h-8 sm:min-w-0 sm:px-2.5"
+              >
+                <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">{t.chatWrapUp}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onTogglePanel}
+              aria-label={t.wsTogglePanel}
+              aria-pressed={panelVisible}
+              title={t.wsTogglePanel}
+              className="icon-button h-9 w-9 min-h-9 min-w-9 shrink-0 xl:hidden"
+            >
+              <Settings2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onClearClick}
+              aria-label={t.chatClear}
+              title={t.chatClear}
+              className="button-quiet min-h-9 min-w-9 justify-center px-1.5 text-xs sm:min-h-8 sm:min-w-0 sm:px-2"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">{t.chatClear}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onToggleExpanded}
+              aria-label={expanded ? t.chatCollapse : t.chatExpand}
+              title={expanded ? t.chatCollapse : t.chatExpand}
+              className="icon-button h-9 w-9 min-h-9 min-w-9 shrink-0 sm:h-8 sm:w-8 sm:min-h-0 sm:min-w-0"
+            >
+              {expanded ? (
+                <Minimize2 className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-          {isRunning && (
-            <button
-              type="button"
-              onClick={stopRoom}
-              aria-label={t.chatStop}
-              title={t.chatStop}
-              className="button-secondary min-h-8 justify-center px-2.5 text-xs"
-            >
-              <Square className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">{t.chatStop}</span>
-            </button>
-          )}
-          {!isSolo && (
-            <button
-              type="button"
-              onClick={wrapUpRoom}
-              disabled={!currentRoom.messages.some((message) => message.authorId !== USER_HANDLE)}
-              aria-label={t.chatWrapUp}
-              title={t.chatWrapUpHint}
-              className="button-secondary min-h-8 justify-center px-2.5 text-xs disabled:opacity-45"
-            >
-              <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">{t.chatWrapUp}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onClearClick}
-            aria-label={t.chatClear}
-            title={t.chatClear}
-            className="button-quiet min-h-8 justify-center px-2 text-xs"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">{t.chatClear}</span>
-          </button>
-          <button
-            type="button"
-            onClick={onToggleExpanded}
-            aria-label={expanded ? t.chatCollapse : t.chatExpand}
-            title={expanded ? t.chatCollapse : t.chatExpand}
-            className="icon-button h-8 w-8 min-h-0 min-w-0 shrink-0"
-          >
-            {expanded ? (
-              <Minimize2 className="h-4 w-4" aria-hidden="true" />
+        <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+          <span className="badge-neutral inline-flex shrink-0 text-[10px]">
+            {isSolo ? t.soloBadge : t.groupBadge.replace('{count}', String(roster.length))}
+          </span>
+          {!isSolo &&
+            (currentRoom.conversationId && !isRunning ? (
+              <select
+                data-header-mode-select
+                aria-label={t.modeLabel}
+                value={currentRoom.mode}
+                onChange={(event) => {
+                  const nextMode = event.target.value as ChatMode;
+                  if (currentRoom.conversationId && nextMode !== currentRoom.mode) {
+                    void updateGroupChat(currentRoom.conversationId, { mode: nextMode });
+                  }
+                }}
+                className="h-6 shrink-0 cursor-pointer rounded-full border border-brass/40 bg-brass/10 px-2 text-[10px] font-semibold text-ink focus:border-brass focus:outline-none"
+              >
+                <option value="round-robin">{t.modeDebateTitle}</option>
+                <option value="chain">{t.modeChainTitle}</option>
+                <option value="panel">{t.modeIndependentTitle}</option>
+              </select>
             ) : (
-              <Maximize2 className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
+              <span className="badge-neutral inline-flex shrink-0 text-[10px]">
+                {currentRoom.mode === 'panel'
+                  ? t.modeIndependentTitle
+                  : currentRoom.mode === 'chain'
+                    ? t.modeChainTitle
+                    : t.modeDebateTitle}
+              </span>
+            ))}
+          <p className="min-w-0 flex-1 truncate text-[11px] text-ink-muted">
+            {roster
+              .map((persona) =>
+                disabledSet.has(persona.id)
+                  ? `${persona.name} (${t.botDisabledBadge})`
+                  : persona.name
+              )
+              .join(', ')}
+          </p>
         </div>
       </header>
 

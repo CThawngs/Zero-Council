@@ -66,10 +66,12 @@ export const buildSystemPrompt = (
       .join('\n');
   }
 
-  // Shape routing targets and behavioral instructions around the 2 group modes:
+  // Shape routing targets and behavioral instructions around the 3 group modes:
   // - `panel` (Independent): no peer handoffs; each model answers the human directly on its own
+  // - `chain` (Sequential Build-On): each advisor builds on and refines the previous advisor's output
   // - `round-robin` (Debate): engage and critique previous advisors' arguments
   const isIndependent = request.mode === 'panel';
+  const isChain = request.mode === 'chain';
   const eligibleTargets =
     request.isClosing || isIndependent
       ? []
@@ -83,13 +85,17 @@ export const buildSystemPrompt = (
 
   const modeInstruction = isIndependent
     ? 'Conversation mode: INDEPENDENT. Answer the human’s question independently from your own perspective and expertise. Do not wait for, reference, or try to coordinate with other advisors.'
-    : 'Conversation mode: DEBATE (Critique). Read what previous advisors have said in the transcript. Directly engage with their arguments: challenge weak assumptions, point out blind spots or risks, offer a sharp counter-perspective where you disagree, and explain why from your own stance. Avoid simply agreeing or repeating.';
+    : isChain
+      ? 'Conversation mode: CHAIN (Sequential Build-On). Read the previous advisors’ turns in order and build directly upon their output: keep what works, refine concrete details, fill missing execution steps from your specialty, and hand a stronger combined plan forward without repeating from scratch.'
+      : 'Conversation mode: DEBATE (Critique). Read what previous advisors have said in the transcript. Directly engage with their arguments: challenge weak assumptions, point out blind spots or risks, offer a sharp counter-perspective where you disagree, and explain why from your own stance. Avoid simply agreeing or repeating.';
 
   const closing = isIndependent
     ? 'Answer the human directly from your own perspective, then call message_agent with target "user".'
     : request.isClosing || eligibleTargets.length === 0
       ? 'You have the floor last in this round. Synthesize or answer directly, tag @user when handing the decision or a clarifying question back to the human, and call message_agent with target "user".'
-      : 'When you finish your point, call message_agent with the exact name of the teammate who should speak next so the debate continues; only call message_agent with "user" (and tag @user) if the council truly cannot proceed without human clarification.';
+      : isChain
+        ? 'When you finish adding your layer, address the next teammate with @BotName and call message_agent with their exact name so the chain continues; only call message_agent with "user" (and tag @user) if human input is strictly required before continuing.'
+        : 'When you finish your point, call message_agent with the exact name of the teammate who should speak next so the debate continues; only call message_agent with "user" (and tag @user) if the council truly cannot proceed without human clarification.';
 
   return [
     persona,
@@ -117,6 +123,7 @@ export const buildSystemPrompt = (
     '',
     `If you have nothing substantive to add beyond what is already in the transcript, reply with the exact token ${SILENT_TOKEN} and do not call message_agent.`,
     `Never call message_agent with your own name ("${request.bot.name}").`,
+    'Always write your visible reply text BEFORE calling message_agent so the human and your peers can read your reasoning.',
     closing,
     'Remember: @BotName / @user in your text makes the conversation readable for everyone, while actual turn routing only happens when you call message_agent.',
   ]

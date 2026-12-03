@@ -26,6 +26,7 @@ export interface ProviderTurnResponse {
   text: string;
   target: string;
   attempted: boolean;
+  toollessFallback?: boolean;
 }
 
 /**
@@ -142,10 +143,12 @@ export const requestOpenAi = async (
     });
 
   let response = await sendCompletion(useTools);
+  let toollessFallback = false;
   rejectUnexpectedServerRedirect(credentials.provider, response);
   if (!response.ok && useTools && credentials.provider !== 'openai' && response.status === 400) {
     const errText = await response.text().catch(() => '');
     if (/tool/i.test(errText)) {
+      toollessFallback = true;
       response = await sendCompletion(false);
       rejectUnexpectedServerRedirect(credentials.provider, response);
     } else {
@@ -176,7 +179,12 @@ export const requestOpenAi = async (
     }
   }
 
-  return { text: (message?.content ?? '').trim(), target, attempted: Boolean(call) };
+  return {
+    text: (message?.content ?? '').trim(),
+    target,
+    attempted: Boolean(call),
+    ...(toollessFallback ? { toollessFallback: true } : {}),
+  };
 };
 
 /** Executes a room turn against the Google Gemini `generateContent` endpoint. */

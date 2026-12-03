@@ -64,6 +64,13 @@ export const legalVi = {
           'Chúng tôi có thể cập nhật các điều khoản này khi sản phẩm phát triển; phiên bản mới nhất luôn được đăng tải tại trang này. Mọi câu hỏi xin gửi về nguyenchithang2804@gmail.com.',
         ],
       },
+      {
+        heading: '9. Luật điều chỉnh, bảo vệ người tiêu dùng và minh bạch AI',
+        body: [
+          'Đối với người dùng tại Việt Nam, giao dịch gói dịch vụ số và hợp đồng điện tử tuân thủ pháp luật Việt Nam hiện hành, bao gồm Luật Giao dịch điện tử 2023, Luật Bảo vệ quyền lợi người tiêu dùng 2023 và Nghị định 52/2013/NĐ-CP (được sửa đổi, bổ sung bởi Nghị định 85/2021/NĐ-CP). Các quyền bắt buộc của người tiêu dùng theo pháp luật nơi bạn cư trú luôn được bảo lưu.',
+          'Theo chuẩn mực minh bạch AI quốc tế (bao gồm Điều 50 Đạo luật AI của Liên minh Châu Âu — EU AI Act), mọi lượt phản hồi của bot, bản tóm tắt và kết luận hội đồng trên Zero Council đều được gắn nhãn rõ ràng trên giao diện là nội dung do AI tạo ra.',
+        ],
+      },
     ],
   },
   privacy: {
@@ -100,10 +107,10 @@ export const legalVi = {
         ],
       },
       {
-        heading: '5. Thời gian lưu trữ và quyền xóa dữ liệu',
+        heading: '5. Thời gian lưu trữ, xuất dữ liệu và tự xóa tài khoản',
         body: [
           'Bạn có thể ngắt kết nối khóa API, xóa từng bot hoặc xóa từng cuộc hội thoại ngay trong không gian làm việc bất cứ lúc nào. Khi ngắt kết nối khóa API, bản ghi mã hóa của khóa đó bị xóa ngay khỏi cơ sở dữ liệu.',
-          'Để yêu cầu xóa toàn bộ tài khoản và dữ liệu không gian làm việc liên quan (trừ thông tin đối soát giao dịch tối thiểu nếu cần), hãy gửi email từ địa chỉ đăng ký tới nguyenchithang2804@gmail.com.',
+          'Tại mục Cài đặt tài khoản, bạn có thể tự tải xuống tệp JSON toàn bộ hồ sơ, cấu hình bot, lịch sử hội thoại và biên nhận bất cứ lúc nào, hoặc xóa vĩnh viễn tài khoản cùng dữ liệu không gian làm việc ngay trên ứng dụng (hoặc gửi yêu cầu về nguyenchithang2804@gmail.com). Chứng từ đối soát thanh toán tối thiểu chỉ được lưu giữ khi pháp luật thuế và kế toán yêu cầu.',
         ],
       },
       {
@@ -116,6 +123,13 @@ export const legalVi = {
         heading: '7. Liên hệ',
         body: [
           'Mọi câu hỏi về quyền riêng tư, truy cập dữ liệu hoặc yêu cầu xóa tài khoản xin gửi về nguyenchithang2804@gmail.com.',
+        ],
+      },
+      {
+        heading: '8. Quyền của chủ thể dữ liệu theo Nghị định 13/2023/NĐ-CP, Luật Bảo vệ dữ liệu cá nhân, GDPR và CCPA/CPRA',
+        body: [
+          'Theo Nghị định 13/2023/NĐ-CP, Luật Bảo vệ dữ liệu cá nhân của Việt Nam cũng như GDPR (EU/Vương quốc Anh), bạn có quyền được biết, quyền đồng ý và rút lại sự đồng ý, quyền truy cập và xuất dữ liệu cá nhân, quyền chỉnh sửa, quyền hạn chế hoặc phản đối xử lý dữ liệu, quyền xóa dữ liệu và quyền khiếu nại tới cơ quan bảo vệ dữ liệu có thẩm quyền.',
+          'Đối với cư dân California (CCPA/CPRA), Zero Council chỉ xử lý nội dung không gian làm việc với tư cách nhà cung cấp dịch vụ, tuyệt đối không bán hoặc chia sẻ dữ liệu cá nhân cho quảng cáo hành vi liên ngữ cảnh và không phân biệt đối xử khi người dùng thực hiện quyền riêng tư.',
         ],
       },
     ],
@@ -184,7 +198,7 @@ export const legalVi = {
       {
         heading: '3. Quản lý lựa chọn của bạn',
         body: [
-          'Bạn có thể xóa cookie và dữ liệu cục bộ của trang bất cứ lúc nào trong cài đặt trình duyệt. Khi xóa bộ nhớ cục bộ, lựa chọn đồng ý phân tích sẽ được đặt lại và hiển thị lại ở lần truy cập tiếp theo.',
+          'Bạn có thể mở lại bảng tùy chọn bất cứ lúc nào qua nút "Tùy chọn cookie" ở chân trang để chuyển đổi giữa "Chỉ cần thiết" và "Chấp nhận phân tích", hoặc xóa cookie và bộ nhớ cục bộ trong cài đặt trình duyệt.',
         ],
       },
       {

@@ -164,7 +164,7 @@ export interface AppContextType {
   joinRoom: (roster: AdvisorPersona[], mode: ChatMode, title?: string) => void;
   startCouncilChat: (question: string, advisors?: AdvisorPersona[], mode?: ChatMode) => void;
   wrapUpRoom: () => void;
-  openRoomConclusion: () => void;
+  openRoomConclusion: (options?: { stayInRoom?: boolean } | unknown) => void;
   conclusionError: { reason: TurnFailureReason; message: string } | null;
   clearConclusionError: () => void;
   currentRoom: ChatRoom | null;
@@ -174,6 +174,7 @@ export interface AppContextType {
   stopRoom: () => void;
   clearRoom: () => void;
   isRoomBusy: boolean;
+  activeSpeakerId: string | null;
   attachLink: (url: string) => Promise<void>;
   attachFiles: (files: File[]) => Promise<void>;
   removePending: (id: string) => void;

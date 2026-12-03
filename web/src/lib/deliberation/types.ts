@@ -10,6 +10,13 @@ export type MatrixCriterionId = 'cost' | 'speed' | 'risk' | 'reversibility';
 
 export type MatrixOptionId = 'optionA' | 'optionB' | 'optionC';
 
+export type ThinkingHatId = 'white' | 'red' | 'black' | 'yellow' | 'green' | 'blue';
+
+export interface ThinkingHatNote {
+  id: ThinkingHatId;
+  insight: string;
+}
+
 export interface Contribution {
   advisorId: string;
   text: string;
@@ -32,6 +39,7 @@ export interface MatrixCriterion {
 
 export interface MatrixOption {
   id: MatrixOptionId;
+  label?: string;
   scores: Record<MatrixCriterionId, number>;
 }
 
@@ -50,6 +58,7 @@ export interface DecisionScenario {
 export interface FrameworkOutput {
   kind: FrameworkId;
   matrix: DecisionMatrix | null;
+  hats?: ThinkingHatNote[] | null;
 }
 
 export interface Round {

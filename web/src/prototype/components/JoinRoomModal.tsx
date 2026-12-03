@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { planById } from '../data/plans';
-import { Bot, Check, Eye, Lock, MessagesSquare, Plus } from 'lucide-react';
+import { Bot, Check, Eye, GitBranch, Lock, MessagesSquare, Plus } from 'lucide-react';
 import type { ChatMode } from '../chat/engine';
 import type { AdvisorPersona, SavedConversation } from '../types';
 import type { CommunicationMode } from '@/lib/deliberation/types';
@@ -57,7 +57,11 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
   const [groupTitle, setGroupTitle] = useState(editingGroup?.title ?? '');
   const [selected, setSelected] = useState<string[]>(initialSelection);
   const [communicationMode, setCommunicationMode] = useState<CommunicationMode>(
-    editingGroup?.mode === 'panel' ? 'independent' : 'debate'
+    editingGroup?.mode === 'panel'
+      ? 'independent'
+      : editingGroup?.mode === 'chain'
+        ? 'chain'
+        : 'debate'
   );
   const [mode, setMode] = useState<ChatMode>(editingGroup?.mode ?? 'round-robin');
   const [saving, setSaving] = useState(false);
@@ -122,6 +126,13 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
       body: t.modeDebateBody,
       icon: MessagesSquare,
       chatMode: 'round-robin' as ChatMode,
+    },
+    {
+      id: 'chain' as const,
+      title: t.modeChainTitle,
+      body: t.modeChainBody,
+      icon: GitBranch,
+      chatMode: 'chain' as ChatMode,
     },
   ];
 

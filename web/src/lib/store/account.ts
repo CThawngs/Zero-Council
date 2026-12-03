@@ -450,3 +450,32 @@ export const revokeGrants = async (userEmail: string): Promise<void> => {
   );
   await writeAll(data);
 };
+
+/**
+ * Removes a user's profile and active/expired grants on self-serve account deletion.
+ * Settled order rows in `zc_orders` remain intact solely for statutory tax/accounting reconciliation.
+ */
+export const deleteUserAccountRecord = async (userEmail: string): Promise<boolean> => {
+  assertStoreAvailable();
+  const email = userEmail.trim().toLowerCase();
+  if (supabaseConfig()) {
+    await request(`zc_grants?user_email=eq.${encodeURIComponent(email)}`, {
+      method: 'DELETE',
+    });
+    const rows = await request(`zc_users?email=eq.${encodeURIComponent(email)}`, {
+      method: 'DELETE',
+    });
+    return (rows as unknown[]).length > 0;
+  }
+  const data = await readAll();
+  const existed = Boolean(data.users[email]);
+  delete data.users[email];
+  data.grants = data.grants.filter((grant) => grant.userEmail !== email);
+  for (const composite of Object.keys(data.redemptions)) {
+    if (composite.endsWith(`|${email}`)) {
+      delete data.redemptions[composite];
+    }
+  }
+  await writeAll(data);
+  return existed;
+};
