@@ -2,11 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import ts from '../web/node_modules/typescript/lib/typescript.js';
 
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
 function loadQrModule() {
-  const filePath = path.resolve('web/src/lib/qr-svg.ts');
+  const filePath = path.resolve(ROOT, 'web/src/lib/qr-svg.ts');
   const source = fs.readFileSync(filePath, 'utf8');
   const transpiled = ts.transpileModule(source, {
     compilerOptions: {
@@ -35,8 +38,8 @@ function loadQrModule() {
 const { encodeQrMatrix, encodeQrSvg, encodeQrDataUri } = loadQrModule();
 
 function readComponentTree(entryRel, dirRel) {
-  const parts = [fs.readFileSync(path.resolve(entryRel), 'utf8')];
-  const fullDir = path.resolve(dirRel);
+  const parts = [fs.readFileSync(path.resolve(ROOT, entryRel), 'utf8')];
+  const fullDir = path.resolve(ROOT, dirRel);
   if (fs.existsSync(fullDir)) {
     for (const file of fs.readdirSync(fullDir).sort()) {
       if (file.endsWith('.ts') || file.endsWith('.tsx')) {
@@ -113,7 +116,7 @@ test('Phase 2A Commit 8 UI/UX & security guardrails hold across source files', (
   assert.ok(!checkoutSrc.includes('isDevSimulation'), 'CheckoutDrawer must not render dev simulation UI');
   assert.ok(checkoutSrc.includes('encodeQrDataUri'), 'CheckoutDrawer must use local encodeQrDataUri');
 
-  const globalsCss = fs.readFileSync(path.resolve('web/src/app/globals.css'), 'utf8');
+  const globalsCss = fs.readFileSync(path.resolve(ROOT, 'web/src/app/globals.css'), 'utf8');
   const reducedMotionIdx = globalsCss.indexOf('@media (prefers-reduced-motion: reduce)');
   assert.ok(reducedMotionIdx !== -1, 'globals.css must include prefers-reduced-motion media query');
   const reducedMotionBlock = globalsCss.slice(reducedMotionIdx, reducedMotionIdx + 450);
@@ -132,7 +135,7 @@ test('Phase 2A Commit 8 UI/UX & security guardrails hold across source files', (
   assert.ok(chatRoomSrc.includes('id="confirm-clear-room-btn"'), 'ChatRoomView must confirm before clearing room');
 
   const sessionConcludedBuf = fs.readFileSync(
-    path.resolve('web/src/prototype/components/SessionConcludedView.tsx')
+    path.resolve(ROOT, 'web/src/prototype/components/SessionConcludedView.tsx')
   );
   assert.notEqual(
     sessionConcludedBuf[0] === 0xef && sessionConcludedBuf[1] === 0xbb && sessionConcludedBuf[2] === 0xbf,
