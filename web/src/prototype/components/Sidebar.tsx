@@ -96,7 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobile = false, onClose }) => 
   const [renameDraft, setRenameDraft] = useState('');
   const [groupsOpen, setGroupsOpen] = useState(true);
   const [botsOpen, setBotsOpen] = useState(true);
-  const [sessionsOpen, setSessionsOpen] = useState(true);
+  const [sessionsOpen, setSessionsOpen] = useState(false);
   const [groupQuery, setGroupQuery] = useState('');
   const [pruneReconcileTick, setPruneReconcileTick] = useState(0);
 

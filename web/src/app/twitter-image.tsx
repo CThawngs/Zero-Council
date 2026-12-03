@@ -145,7 +145,7 @@ export default function TwitterImage() {
               display: 'flex',
             }}
           >
-            Convene 2–8 AI advisors & custom bots in one group chat room. Structured Scenario, Six Thinking Hats & Decision Matrix frameworks on your own API keys.
+            Convene 2–10 AI advisors in one council room to debate & collaborate. Structured Scenario, Six Thinking Hats & Decision Matrix frameworks on your own API keys.
           </div>
         </div>
 

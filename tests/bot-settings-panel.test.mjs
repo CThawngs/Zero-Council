@@ -181,18 +181,20 @@ test('changing provider keeps the model only when the new provider offers it', (
 
 /* ---------------- landing ---------------- */
 
-test('landing: latest valid chat, else first bot, else wizard', () => {
+test('landing: council-first priority (latest group council, else council-setup for 2+ bots, else solo/bot/wizard)', () => {
   const bots = [{ id: 'a' }, { id: 'b' }];
   const conv = (id, kind, botId, updatedAt) => ({ id, kind, botId, updatedAt });
   assert.deepEqual(pickLandingTarget([], []), { type: 'wizard' });
-  assert.deepEqual(pickLandingTarget(bots, []), { type: 'bot', botId: 'a' });
+  assert.deepEqual(pickLandingTarget([{ id: 'a' }], []), { type: 'bot', botId: 'a' });
+  assert.deepEqual(pickLandingTarget(bots, []), { type: 'council-setup' });
   assert.deepEqual(
     pickLandingTarget(bots, [
       conv('c1', 'solo', 'a', '2026-01-01T00:00:00Z'),
       conv('c2', 'group', undefined, '2026-03-01T00:00:00Z'),
-      conv('c3', 'solo', 'b', '2026-02-01T00:00:00Z'),
+      conv('c3', 'solo', 'b', '2026-05-01T00:00:00Z'),
     ]),
-    { type: 'group', conversationId: 'c2' }
+    { type: 'group', conversationId: 'c2' },
+    'group council room always takes priority over a newer auxiliary solo chat'
   );
   assert.deepEqual(
     pickLandingTarget(bots, [

@@ -21,9 +21,9 @@ export interface Plan {
 }
 
 export const PLANS: Plan[] = [
-  { id: 'free', name: 'Free', priceVnd: 0, priceUsd: '0', maxActiveAdvisors: 2, maxBots: 2 },
-  { id: 'pro', name: 'Pro', priceVnd: 139000, priceUsd: '5.99', maxActiveAdvisors: 4, maxBots: 4, popular: true },
-  { id: 'ultra', name: 'Ultra', priceVnd: 379000, priceUsd: '16.99', maxActiveAdvisors: 8, maxBots: 8 },
+  { id: 'free', name: 'Free', priceVnd: 0, priceUsd: '0', maxActiveAdvisors: 3, maxBots: 3 },
+  { id: 'pro', name: 'Pro', priceVnd: 49000, priceUsd: '1.99', maxActiveAdvisors: 6, maxBots: 6, popular: true },
+  { id: 'ultra', name: 'Ultra', priceVnd: 99000, priceUsd: '3.99', maxActiveAdvisors: 10, maxBots: 10 },
 ];
 
 const viNumber = new Intl.NumberFormat('vi-VN');

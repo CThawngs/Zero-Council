@@ -488,12 +488,12 @@ test('static security audit: all cookie-authenticated mutating API routes enforc
 // --- 3. Server-side plan limits & DB migration 0010 audit ---
 
 test('planLimits: enforces maxActiveAdvisors and locks excess bots after downgrade', () => {
-  assert.equal(isGroupRosterOverPlanLimit(2, 'free'), false);
-  assert.equal(isGroupRosterOverPlanLimit(3, 'free'), true);
-  assert.equal(isGroupRosterOverPlanLimit(4, 'pro'), false);
-  assert.equal(isGroupRosterOverPlanLimit(5, 'pro'), true);
-  assert.equal(isGroupRosterOverPlanLimit(8, 'ultra'), false);
-  assert.equal(isGroupRosterOverPlanLimit(9, 'ultra'), true);
+  assert.equal(isGroupRosterOverPlanLimit(3, 'free'), false);
+  assert.equal(isGroupRosterOverPlanLimit(4, 'free'), true);
+  assert.equal(isGroupRosterOverPlanLimit(6, 'pro'), false);
+  assert.equal(isGroupRosterOverPlanLimit(7, 'pro'), true);
+  assert.equal(isGroupRosterOverPlanLimit(10, 'ultra'), false);
+  assert.equal(isGroupRosterOverPlanLimit(11, 'ultra'), true);
 
   assert.equal(resolveRequestBotId('bot:advisor-1'), 'advisor-1');
   assert.equal(resolveRequestBotId(undefined, 'bot:advisor-2'), 'advisor-2');
@@ -507,18 +507,22 @@ test('planLimits: enforces maxActiveAdvisors and locks excess bots after downgra
     { id: 'b1', createdAt: '2026-01-01T00:00:00.000Z' },
     { id: 'b2', createdAt: '2026-01-02T00:00:00.000Z' },
     { id: 'b3', createdAt: '2026-01-03T00:00:00.000Z' },
+    { id: 'b4', createdAt: '2026-01-04T00:00:00.000Z' },
   ];
   assert.equal(isBotDisabledForPlan('b1', bots, 'free'), false);
   assert.equal(isBotDisabledForPlan('b2', bots, 'free'), false);
-  assert.equal(isBotDisabledForPlan('b3', bots, 'free'), true);
-  assert.equal(isBotDisabledForPlan('bot:b3', bots, 'free'), true);
-  assert.equal(isBotDisabledForPlan('b3', bots, 'pro'), false);
-  assert.ok(resolveRequestBotIds('b1', 'bot:b3').some((id) => isBotDisabledForPlan(id, bots, 'free')));
+  assert.equal(isBotDisabledForPlan('b3', bots, 'free'), false);
+  assert.equal(isBotDisabledForPlan('b4', bots, 'free'), true);
+  assert.equal(isBotDisabledForPlan('bot:b4', bots, 'free'), true);
+  assert.equal(isBotDisabledForPlan('b4', bots, 'pro'), false);
+  assert.ok(resolveRequestBotIds('b1', 'bot:b4').some((id) => isBotDisabledForPlan(id, bots, 'free')));
 });
 
 test('plan prices do not imply monthly billing for one-time 30-day passes', () => {
-  assert.equal(planPrice(PLANS.find((plan) => plan.id === 'pro'), 'en'), '$5.99');
-  assert.equal(planPrice(PLANS.find((plan) => plan.id === 'pro'), 'vi'), '139.000₫');
+  assert.equal(planPrice(PLANS.find((plan) => plan.id === 'pro'), 'en'), '$1.99');
+  assert.equal(planPrice(PLANS.find((plan) => plan.id === 'pro'), 'vi'), '49.000₫');
+  assert.equal(planPrice(PLANS.find((plan) => plan.id === 'ultra'), 'en'), '$3.99');
+  assert.equal(planPrice(PLANS.find((plan) => plan.id === 'ultra'), 'vi'), '99.000₫');
 });
 
 test('public documentation matches the shipped 55-second turn timeout', () => {

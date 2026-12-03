@@ -15,6 +15,7 @@ import {
   Settings2,
   Square,
   Trash2,
+  Users,
   X,
 } from 'lucide-react';
 import { USER_HANDLE, type ChatMode } from '../../chat/engine';
@@ -77,6 +78,7 @@ export const ChatRoomHeader: React.FC<ChatRoomHeaderProps> = ({
   const {
     stopRoom,
     wrapUpRoom,
+    openJoinRoom,
     updateGroupChat,
     openBotChat,
     createSoloThread,
@@ -141,7 +143,19 @@ export const ChatRoomHeader: React.FC<ChatRoomHeaderProps> = ({
                 <span className="sr-only sm:not-sr-only">{t.chatStop}</span>
               </button>
             )}
-            {!isSolo && (
+            {isSolo ? (
+              <button
+                type="button"
+                id="solo-convene-council-btn"
+                onClick={openJoinRoom}
+                aria-label={t.newGroupChat}
+                title={t.newGroupChat}
+                className="button-primary min-h-9 justify-center px-2.5 text-xs sm:min-h-8 sm:px-3"
+              >
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">{t.newGroupChat}</span>
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={wrapUpRoom}

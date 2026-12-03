@@ -278,24 +278,44 @@ export const pickModelOnProviderChange = (
 
 export type LandingTarget =
   | { type: 'group'; conversationId: string }
+  | { type: 'council-setup' }
   | { type: 'solo'; botId: string; conversationId: string }
   | { type: 'bot'; botId: string }
   | { type: 'wizard' };
 
-/** Where /dashboard should open: latest chat, else first bot, else bot creation. */
+/**
+ * Council-First workspace landing:
+ * 1. Always prefer the most recent Group Council (`kind === 'group'`), even if a secondary 1-on-1 solo chat was touched later.
+ * 2. When no Group Council exists yet and the user already has 2+ bots, open Council setup (`council-setup`) to convene them together.
+ * 3. Fall back to a valid solo chat or single bot only when no council can be opened yet, or `wizard` when zero bots exist.
+ */
 export const pickLandingTarget = (
   bots: readonly Pick<UserBot, 'id'>[],
   conversations: readonly Pick<SavedConversation, 'id' | 'kind' | 'botId' | 'updatedAt'>[]
 ): LandingTarget => {
   const botIds = new Set(bots.map((bot) => bot.id));
-  const latest = [...conversations]
-    .filter((conv) => conv.kind === 'group' || (conv.botId && botIds.has(conv.botId)))
-    .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0))[0];
-  if (latest) {
-    return latest.kind === 'group'
-      ? { type: 'group', conversationId: latest.id }
-      : { type: 'solo', botId: latest.botId!, conversationId: latest.id };
+  const byNewest = (
+    a: Pick<SavedConversation, 'updatedAt'>,
+    b: Pick<SavedConversation, 'updatedAt'>
+  ) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0);
+
+  const latestGroup = [...conversations].filter((conv) => conv.kind === 'group').sort(byNewest)[0];
+  if (latestGroup) {
+    return { type: 'group', conversationId: latestGroup.id };
   }
+
+  const latestSolo = [...conversations]
+    .filter((conv) => conv.kind === 'solo' && conv.botId && botIds.has(conv.botId))
+    .sort(byNewest)[0];
+
+  if (bots.length >= 2 && !latestSolo) {
+    return { type: 'council-setup' };
+  }
+
+  if (latestSolo) {
+    return { type: 'solo', botId: latestSolo.botId!, conversationId: latestSolo.id };
+  }
+
   if (bots.length > 0) return { type: 'bot', botId: bots[0].id };
   return { type: 'wizard' };
 };

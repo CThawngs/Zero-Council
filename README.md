@@ -2,7 +2,7 @@
 
 # Zero Council
 
-**Zero Council** is a bilingual (English & Vietnamese) multi-agent AI workspace and structured decision council. Connect your own API keys (BYOK), build custom AI advisors across multiple providers, run 1-on-1 threads or multi-agent Council debates, and synthesize trade-offs into clear scenarios and next steps — while keeping the final decision yours.
+**Zero Council** is a bilingual (English & Vietnamese) multi-agent AI council workspace built first and foremost for **AI advisors to talk, debate, and collaborate with each other**. Connect your own API keys (BYOK), convene **2 to 10 specialized AI advisors** in one Council Room, synthesize trade-offs across 3 decision frameworks, and keep optional 1-on-1 bot chat tucked in as a lightweight secondary helper.
 
 > **Disclaimer**: Zero Council is a structured multi-perspective thinking tool, not legal, medical, financial, or tax advice. Always consult a qualified professional for regulated decisions.
 
@@ -11,7 +11,7 @@
 ## Key Capabilities
 
 - **Bring Your Own Key (BYOK) with Server-Side Encryption** — Connect any of **8 locked built-in providers** (*Anthropic, OpenAI, Google Gemini, Groq, xAI Grok, OpenRouter, NVIDIA NIM, DeepSeek*) or add custom OpenAI/Anthropic-compatible endpoints. Every key & model is verified via live inference before saving, encrypted at rest on the server with `AES-256-GCM` (`ZC_PROVIDER_KEY_SECRET`), masked in client state (`••••`), and proxied through `/api/providers/chat` so raw secrets never re-enter browser storage or DOM.
-- **Custom AI Bots & Multi-Model Councils** — Define specialized bots (name, role instructions, provider, verified model) and seat **2 to 8 advisors** in a Group Council (capped by plan: Free `2`, Pro `4`, Ultra `8`) or chat 1-on-1 across multiple threads.
+- **Multi-Advisor Council Rooms First (1-on-1 as Secondary Helper)** — Define specialized advisors (name, role instructions, provider, verified model) and seat **2 to 10 advisors** in one Council Room so they deliberate together (capped by plan: Free `3`, Pro `6`, Ultra `10`), with optional 1-on-1 threads available as an auxiliary helper.
 - **Structured Multi-Agent Routing** — Run councils in **Independent** (`panel`), **Debate** (`round-robin`), or **Chain** (`chain` sequential build-on) mode. Advisors hand off turns via structured `message_agent` tool calls, support `@bot`, `@all`, `@user` ("Waiting on your reply"), `stop @bot`, and `[SILENT]`, and obey hard per-turn timeouts (`55s`) plus real `AbortController` cancellation.
 - **Rich Context, Live Web Search, Content Panel & 3 Decision Frameworks** — Attach documents (`.pdf`, `.docx`, `.pptx`, `.xlsx`, `.txt`, `.md`, `.csv`, `.tsv`, `.json`, `.log`), vision images (`.png`, `.jpg`, `.webp`, `.gif`, `.heic` resized client-side), video keyframes, SSRF-guarded web links (`/api/read-link`), and live web search (`/api/web-search`). Inspect structured outputs in the **Content Render Panel**, then synthesize **Room Summaries** and **AI Chair Conclusions** across **Scenario Branches**, **Six Thinking Hats**, and an interactive weighted **Decision Matrix** (available both full-screen and inline inside the workspace right panel).
 - **Supabase Auth, RBAC & Multi-Device Sync** — Sign in via Email/Password, Google, or Discord (with mandatory password setup on first OAuth login). Bots, encrypted provider keys, conversations, orders, coupons, and plan grants persist in Supabase Postgres protected by Row-Level Security (`migrations/0001`–`0010`), plus a role-gated `/admin` console with founder lock protection.
@@ -38,9 +38,9 @@ All prices derive from a single source of truth: `web/src/prototype/data/plans.t
 
 | Plan | Price (30-Day Pass) | Bot & Active Council Capacity |
 |---|---|---|
-| **Free** | `0₫` / `$0` | Up to **2** bots & active advisors per council |
-| **Pro** | `139,000₫` / `$5.99` | Up to **4** bots & active advisors per council |
-| **Ultra** | `379,000₫` / `$16.99` | Up to **8** bots & active advisors per council |
+| **Free** | `0₫` / `$0` | Up to **3** bots & active advisors per council |
+| **Pro** | `49,000₫` / `$1.99` | Up to **6** bots & active advisors per council |
+| **Ultra** | `99,000₫` / `$3.99` | Up to **10** bots & active advisors per council |
 
 ---
 
@@ -132,7 +132,7 @@ Full feature and boundary matrix: [`features/FEATURE_MAP.md`](features/FEATURE_M
 
 # Tổng quan
 
-**Zero Council** là không gian làm việc AI đa tác tử (multi-agent) và hội đồng phản biện quyết định song ngữ Anh – Việt. Bạn kết nối API key của riêng mình (BYOK), tự tạo đội ngũ cố vấn AI từ nhiều nhà cung cấp, trò chuyện 1-1 nhiều luồng hoặc mở phòng họp Hội đồng đa mô hình, rồi tổng hợp các góc nhìn trái chiều thành kịch bản và bước hành động cụ thể — quyền quyết định cuối cùng luôn thuộc về bạn.
+**Zero Council** là không gian Hội đồng AI đa tác tử song ngữ Anh – Việt được thiết kế xoay quanh mục tiêu cốt lõi là **để các cố vấn AI trực tiếp giao tiếp, tranh luận và bàn bạc cùng nhau**. Bạn kết nối API key riêng (BYOK), triệu tập **2 đến 10 cố vấn AI** vào chung Phòng hội đồng, tổng hợp quyết định qua 3 khung phân tích chuyên sâu — trong khi chat riêng lẻ 1-1 với từng bot chỉ đóng vai trò tiện ích phụ khi cần hỏi nhanh.
 
 > **Lưu ý miễn trừ**: Zero Council là công cụ hỗ trợ tư duy đa chiều có cấu trúc, không phải tư vấn pháp lý, y tế, tài chính hay thuế chuyên nghiệp.
 
@@ -141,7 +141,7 @@ Full feature and boundary matrix: [`features/FEATURE_MAP.md`](features/FEATURE_M
 ## Tính năng cốt lõi
 
 - **BYOK bảo mật phía máy chủ (`AES-256-GCM`)** — Hỗ trợ **8 nhà cung cấp tích hợp sẵn khóa chặt endpoint** (*Anthropic, OpenAI, Google Gemini, Groq, xAI Grok, OpenRouter, NVIDIA NIM, DeepSeek*) cùng cổng tùy chỉnh chuẩn OpenAI / Anthropic. Mọi API key và model đều được kiểm tra phản hồi thật trước khi lưu, mã hóa `AES-256-GCM` bằng `ZC_PROVIDER_KEY_SECRET`, che mặt nạ (`••••`) trên trình duyệt và gọi qua proxy `/api/providers/chat` để khóa thô không bao giờ lộ ra DOM hay bộ nhớ trình duyệt.
-- **Tự tạo Bot AI & Phòng họp Hội đồng** — Khởi tạo cố vấn tùy chỉnh (tên, chỉ dẫn vai trò, nhà cung cấp, model đã xác thực), mở chat đơn đa luồng hoặc lập Hội đồng nhóm từ **2 đến 8 bot** theo gói (Free `2`, Pro `4`, Ultra `8`).
+- **Phòng họp Hội đồng đa cố vấn là trọng tâm (Chat 1-1 là phụ trợ)** — Khởi tạo cố vấn tùy chỉnh (tên, chỉ dẫn vai trò, nhà cung cấp, model đã xác thực) và đưa **2 đến 10 cố vấn** vào chung Phòng hội đồng để bàn bạc theo gói (Free `3`, Pro `6`, Ultra `10`); chat lẻ 1-1 được thu gọn làm tiện ích phụ.
 - **Điều phối đa tác tử có cấu trúc** — Chạy phòng họp ở 3 chế độ **Độc lập** (`panel`), **Tranh luận** (`round-robin`) hoặc **Nối tiếp** (`chain`). Cố vấn chuyển lượt qua tool call `message_agent` có cấu trúc, hỗ trợ `@bot`, `@all`, `@user` (báo chờ phản hồi người dùng), `stop @bot`, `[SILENT]`, giới hạn thời gian mỗi lượt (`55s`) và nút dừng hủy request thật qua `AbortController`.
 - **Đính kèm đa phương thức, Tìm kiếm Web & 3 Khung phân tích quyết định** — Đính kèm tài liệu (`.pdf`, `.docx`, `.pptx`, `.xlsx`, `.txt`, `.md`, `.csv`, `.tsv`, `.json`, `.log`), ảnh thị giác (`.png`, `.jpg`, `.webp`, `.gif`, `.heic` tự thu nhỏ & xóa EXIF trên trình duyệt), khung hình video, đọc link chống SSRF (`/api/read-link`) và tìm kiếm web trực tiếp (`/api/web-search`). Xem nội dung dài trong **Content Render Panel**, xuất **Tóm tắt phòng** và **Kết luận Chủ tọa AI** theo đủ 3 khung phân tích: **Nhánh kịch bản**, **Sáu chiếc mũ tư duy** và **Ma trận quyết định có trọng số** ngay trong bảng bên phải không gian chat.
 - **Xác thực Supabase, Phân quyền RBAC & Đồng bộ đa thiết bị** — Đăng nhập Email/Mật khẩu, Google hoặc Discord (bắt buộc thiết lập mật khẩu ở lần đăng nhập OAuth đầu tiên). Toàn bộ bot, khóa mã hóa, hội thoại, đơn hàng, mã giảm giá và gói cước lưu trên Supabase Postgres có Row-Level Security (`migrations/0001`–`0010`), kèm trang quản trị `/admin` và khóa bảo vệ tài khoản Founder.
@@ -156,9 +156,9 @@ Mọi mức giá đọc từ một nguồn duy nhất `web/src/prototype/data/pl
 
 | Gói | Giá (30 ngày) | Giới hạn Bot & Cố vấn trong phòng họp |
 |---|---|---|
-| **Free** | `0₫` / `$0` | Tối đa **2** bot & cố vấn hoạt động cùng lúc |
-| **Pro** | `139.000₫` / `$5.99` | Tối đa **4** bot & cố vấn hoạt động cùng lúc |
-| **Ultra** | `379.000₫` / `$16.99` | Tối đa **8** bot & cố vấn hoạt động cùng lúc |
+| **Free** | `0₫` / `$0` | Tối đa **3** bot & cố vấn hoạt động cùng lúc |
+| **Pro** | `49.000₫` / `$1.99` | Tối đa **6** bot & cố vấn hoạt động cùng lúc |
+| **Ultra** | `99.000₫` / `$3.99` | Tối đa **10** bot & cố vấn hoạt động cùng lúc |
 
 ---
 

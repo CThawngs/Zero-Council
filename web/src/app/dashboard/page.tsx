@@ -51,6 +51,7 @@ export default function Dashboard() {
     conversations,
     openBotChat,
     openGroupChat,
+    openJoinRoom,
     currentRoom,
     t,
     checkoutPlan,
@@ -62,9 +63,23 @@ export default function Dashboard() {
   const [landing, setLanding] = useState<'pending' | 'done'>('pending');
 
   // Latest values for the delayed landing check, without re-running the effect.
-  const latestRef = useRef({ bots, conversations, openBotChat, openGroupChat, setCurrentView });
+  const latestRef = useRef({
+    bots,
+    conversations,
+    openBotChat,
+    openGroupChat,
+    openJoinRoom,
+    setCurrentView,
+  });
   useEffect(() => {
-    latestRef.current = { bots, conversations, openBotChat, openGroupChat, setCurrentView };
+    latestRef.current = {
+      bots,
+      conversations,
+      openBotChat,
+      openGroupChat,
+      openJoinRoom,
+      setCurrentView,
+    };
   });
 
   useEffect(() => {
@@ -88,11 +103,20 @@ export default function Dashboard() {
     const land = () => {
       if (landedRef.current) return;
       landedRef.current = true;
-      const { bots: b, conversations: c, openBotChat: openBot, openGroupChat: openGroup, setCurrentView: show } =
-        latestRef.current;
+      const {
+        bots: b,
+        conversations: c,
+        openBotChat: openBot,
+        openGroupChat: openGroup,
+        openJoinRoom: launchJoinModal,
+        setCurrentView: show,
+      } = latestRef.current;
       const target = pickLandingTarget(b, c);
       if (target.type === 'group') openGroup(target.conversationId);
-      else if (target.type === 'solo') openBot(target.botId, target.conversationId);
+      else if (target.type === 'council-setup') {
+        show('personas');
+        launchJoinModal();
+      } else if (target.type === 'solo') openBot(target.botId, target.conversationId);
       else if (target.type === 'bot') openBot(target.botId);
       else show('bot-wizard');
       setLanding('done');
@@ -100,7 +124,7 @@ export default function Dashboard() {
 
     const target = pickLandingTarget(bots, conversations);
     initialViewSettledRef.current = true;
-    if (target.type === 'bot') {
+    if (target.type === 'bot' || target.type === 'council-setup') {
       // Bots exist but no saved chat yet: saved chats load separately, so give
       // them a moment before creating a fresh thread (avoids duplicates).
       const timer = window.setTimeout(land, CONVERSATIONS_GRACE_MS);

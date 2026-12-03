@@ -609,14 +609,41 @@ export function useConversations({
     void createSoloThread(botId, bot.name || copy[language].soloNewThread);
   };
 
-  /** Redirects to the first available bot chat, or falls back to `bot-wizard` when no bots exist. */
+  /**
+   * Council-first workspace entry:
+   * - When invoked as a general "Start council" CTA (`excludeBotId === undefined`), opens the latest
+   *   Group Council room, or opens `JoinRoomModal` when 2+ bots exist so advisors talk together first.
+   * - When recovering after deleting a bot (`excludeBotId` set), prefers an existing Group Council,
+   *   then falls back to a surviving bot or `bot-wizard`.
+   */
   const openFirstBotOrWizard = (excludeBotId?: string) => {
-    const firstBot = botsRef.current.find(
+    const availableBots = botsRef.current.filter(
       (item) =>
         item.id !== excludeBotId &&
         !purgingBotIdsRef.current.has(item.id) &&
         !deletedBotIdsRef.current.has(item.id)
     );
+    const latestGroup = [...conversationsRef.current]
+      .filter((c) => c.kind === 'group' && !deletedConversationIdsRef.current.has(c.id))
+      .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0))[0];
+
+    if (!excludeBotId && availableBots.length >= 2) {
+      if (latestGroup) {
+        loadConversationIntoRoom(latestGroup);
+        return;
+      }
+      setEditingGroupId(null);
+      setIsJoinRoomOpen(true);
+      setCurrentView('personas');
+      return;
+    }
+
+    if (latestGroup) {
+      loadConversationIntoRoom(latestGroup);
+      return;
+    }
+
+    const firstBot = availableBots[0];
     if (firstBot) {
       openBotChat(firstBot.id);
       return;

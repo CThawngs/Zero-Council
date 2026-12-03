@@ -180,8 +180,8 @@ test('robots(), sitemap(), manifest(), and llms.txt expose complete, accurate pu
       'NVIDIA NIM',
       'DeepSeek',
       'AES-256',
-      '139,000 VND per one-time 30-day pass',
-      '379,000 VND per one-time 30-day pass',
+      '49,000 VND per one-time 30-day pass',
+      '99,000 VND per one-time 30-day pass',
       'https://zerocouncil.example/guide',
       'https://zerocouncil.example/legal/privacy',
     ]) {
@@ -207,7 +207,7 @@ test('JSON-LD @graph & BreadcrumbList match FAQ copy 1:1 and escape script-closi
     const appNode = graph.find((node) => node['@type'] === 'SoftwareApplication');
     assert.equal(appNode.offers.priceCurrency, 'VND');
     assert.equal(appNode.offers.lowPrice, '0');
-    assert.equal(appNode.offers.highPrice, '379000');
+    assert.equal(appNode.offers.highPrice, '99000');
     assert.equal(appNode.offers.offers.length, 3);
 
     const faqNode = graph.find((node) => node['@type'] === 'FAQPage');
@@ -298,12 +298,12 @@ test('SERP CTR metadata and hero card copy match shipped BYOK architecture in EN
   assert.equal(copy.en.documentTitle, 'Zero Council — Multi-Model BYOK AI Council Workspace');
   assert.equal(
     copy.en.documentDescription,
-    'Run 1-on-1 AI chats and multi-bot councils across 8 built-in BYOK providers or custom endpoints, with Independent & Debate modes, web search, attachments, and AI conclusions.'
+    'Convene 2–10 AI advisors in one council room to debate, collaborate, and build on each other across 8 built-in BYOK providers, with 3 decision frameworks and optional 1-on-1 quick chats.'
   );
   assert.equal(copy.vi.documentTitle, 'Zero Council — Không gian Hội đồng AI đa mô hình (BYOK)');
   assert.equal(
     copy.vi.documentDescription,
-    'Trò chuyện 1-1 hoặc mở hội đồng nhiều bot AI trên 8 nhà cung cấp BYOK tích hợp sẵn và cổng tùy chỉnh, hỗ trợ chế độ Độc lập & Tranh luận, tìm kiếm web, đính kèm tệp và kết luận AI.'
+    'Triệu tập 2–10 cố vấn AI vào chung phòng hội đồng để trực tiếp giao tiếp, phản biện và bồi đắp lập luận trên 8 nhà cung cấp BYOK, kèm 3 khung quyết định và chat lẻ 1-1 phụ trợ.'
   );
   assert.ok(copy.vi.framework1Body.startsWith('Thu thập góc nhìn khách quan'));
   assert.equal(
