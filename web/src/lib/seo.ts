@@ -277,7 +277,7 @@ export function buildNoIndexMetadata({
 export function buildLlmsTxt(siteUrl: string = getSiteUrl()): string {
   const planLines = PLANS.map(
     (plan) =>
-      `- **${plan.name}**: ${plan.priceVnd === 0 ? '0 VND ($0)' : `${plan.priceVnd.toLocaleString('en-US')} VND per one-time 30-day pass (~${plan.priceUsd} reference, no auto-renewal)`} — up to ${plan.maxActiveAdvisors} active AI advisors/bots per room and ${plan.maxBots} custom bots.`
+      `- **${plan.name}**: ${plan.priceVnd === 0 ? '0 VND ($0)' : `${plan.priceVnd.toLocaleString('en-US')} VND per one-time 30-day pass (~$${plan.priceUsd} reference, no auto-renewal)`} — up to ${plan.maxActiveAdvisors} active AI advisors/bots per room and ${plan.maxBots} custom bots.`
   ).join('\n');
 
   return `# Zero Council

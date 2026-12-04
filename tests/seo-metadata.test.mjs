@@ -180,8 +180,8 @@ test('robots(), sitemap(), manifest(), and llms.txt expose complete, accurate pu
       'NVIDIA NIM',
       'DeepSeek',
       'AES-256',
-      '49,000 VND per one-time 30-day pass',
-      '99,000 VND per one-time 30-day pass',
+      '49,000 VND per one-time 30-day pass (~$1.99 reference, no auto-renewal)',
+      '99,000 VND per one-time 30-day pass (~$3.99 reference, no auto-renewal)',
       'https://zerocouncil.example/guide',
       'https://zerocouncil.example/legal/privacy',
     ]) {
