@@ -165,7 +165,7 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
         </>
       }
     >
-      <div className="space-y-5">
+      <div className="min-w-0 space-y-5">
         <label className="field">
           <span className="field-label">{t.groupChatTitleLabel}</span>
           <input
@@ -179,7 +179,7 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
           />
         </label>
 
-        <fieldset className="space-y-3">
+        <fieldset className="w-full min-w-0 space-y-3">
           <legend className="field-label">{t.joinRoster}</legend>
           <p id="join-cap-hint" className="text-xs leading-relaxed text-ink-muted">
             {t.joinCap
@@ -228,7 +228,7 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
             </div>
           ) : (
             <ul
-              className="grid gap-2 sm:grid-cols-2"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
               aria-describedby="join-cap-hint"
             >
               {userBots.map((persona) => {
@@ -236,14 +236,14 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
                 const isLockedBot = isBotDisabled(persona.id.slice(4));
                 const isBlocked = (atCap && !isSelected) || (isLockedBot && !isSelected);
                 return (
-                  <li key={persona.id}>
+                  <li key={persona.id} className="min-w-0">
                     <button
                       type="button"
                       data-group-bot-option={persona.id}
                       onClick={() => toggle(persona.id)}
                       aria-pressed={isSelected}
                       disabled={isBlocked}
-                      className={`flex min-h-11 w-full items-center gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:cursor-not-allowed disabled:opacity-45 ${
+                      className={`flex min-h-11 w-full min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:cursor-not-allowed disabled:opacity-45 ${
                         isSelected
                           ? 'border-brass bg-background'
                           : 'border-border bg-background/50 hover:border-brass/50'
@@ -286,10 +286,10 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
           )}
         </fieldset>
 
-        <fieldset className="space-y-3">
+        <fieldset className="w-full min-w-0 space-y-3">
           <legend className="field-label">{t.modeLabel}</legend>
           <p className="text-xs leading-relaxed text-ink-muted">{t.modeHint}</p>
-          <div className="grid gap-2">
+          <div className="grid grid-cols-1 gap-2">
             {communicationModes.map(({ id, title, body, icon: Icon, chatMode }) => {
               const isSelected = communicationMode === id;
               return (
@@ -301,11 +301,11 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
                     setMode(chatMode);
                   }}
                   aria-pressed={isSelected}
-                  className={`option-card relative w-full text-left ${
+                  className={`option-card relative w-full min-w-0 text-left ${
                     isSelected ? 'option-card-selected' : ''
                   }`}
                 >
-                  <span className="flex items-start gap-3">
+                  <span className="flex w-full min-w-0 items-start gap-3">
                     <span className="icon-tile shrink-0">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
