@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { planById } from '../data/plans';
-import { Bot, Check, Eye, GitBranch, Lock, MessagesSquare, Plus } from 'lucide-react';
+import { Bot, Check, Eye, GitBranch, Loader2, Lock, MessagesSquare, Plus } from 'lucide-react';
 import type { ChatMode } from '../chat/engine';
 import type { AdvisorPersona, SavedConversation } from '../types';
 import type { CommunicationMode } from '@/lib/deliberation/types';
@@ -67,6 +67,7 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
   const [saving, setSaving] = useState(false);
 
   const dismiss = () => {
+    if (saving) return;
     if (editingGroupId) {
       closeEditGroup();
     } else {
@@ -97,19 +98,27 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
     if (!meetsGroupMinimum || saving) return;
     if (editingGroup) {
       setSaving(true);
-      await updateGroupChat(editingGroup.id, {
-        title: groupTitle.trim() || editingGroup.title,
-        mode,
-        roster: selected,
-      });
-      setSaving(false);
+      try {
+        await updateGroupChat(editingGroup.id, {
+          title: groupTitle.trim() || editingGroup.title,
+          mode,
+          roster: selected,
+        });
+      } finally {
+        setSaving(false);
+      }
       return;
     }
     const roster = selected
       .map((id) => userBots.find((persona) => persona.id === id))
       .filter((persona): persona is AdvisorPersona => Boolean(persona));
     if (roster.length < 2) return;
-    joinRoom(roster, mode, groupTitle.trim() || undefined);
+    setSaving(true);
+    try {
+      await joinRoom(roster, mode, groupTitle.trim() || undefined);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const communicationModes = [
@@ -140,6 +149,7 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
     <Modal
       isOpen={true}
       onClose={dismiss}
+      onBeforeClose={() => !saving}
       title={editingGroup ? t.groupEditTitle : t.joinTitle}
       description={t.joinBody}
       closeLabel={t.close}
@@ -148,7 +158,8 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
           <button
             type="button"
             onClick={dismiss}
-            className="button-secondary min-h-11 justify-center"
+            disabled={saving}
+            className="button-secondary min-h-11 justify-center disabled:cursor-not-allowed disabled:opacity-45"
           >
             {t.cancel}
           </button>
@@ -157,10 +168,21 @@ const JoinRoomDialog: React.FC<{ editingGroup?: SavedConversation }> = ({ editin
             id="group-chat-submit-btn"
             onClick={() => void submit()}
             disabled={!meetsGroupMinimum || saving}
+            aria-busy={saving}
             className="button-primary min-h-11 justify-center disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <MessagesSquare className="h-4 w-4" aria-hidden="true" />
-            {editingGroup ? t.groupSaveChanges : t.joinStart}
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <MessagesSquare className="h-4 w-4" aria-hidden="true" />
+            )}
+            {saving
+              ? editingGroup
+                ? t.wsSaving
+                : t.botCreating
+              : editingGroup
+                ? t.groupSaveChanges
+                : t.joinStart}
           </button>
         </>
       }

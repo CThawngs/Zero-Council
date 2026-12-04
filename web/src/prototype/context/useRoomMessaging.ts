@@ -73,7 +73,7 @@ export function useRoomMessaging({
   setConversations: React.Dispatch<React.SetStateAction<SavedConversation[]>>;
   roomAbortRef: React.MutableRefObject<AbortController | null>;
   persistRoomSnapshot: (snapshot: ChatRoom) => Promise<void>;
-  joinRoom: (roster: AdvisorPersona[], mode: ChatMode, title?: string) => void;
+  joinRoom: (roster: AdvisorPersona[], mode: ChatMode, title?: string) => Promise<void>;
   setCurrentView: (view: ViewType) => void;
   showToast: (key: ToastKey, values?: ToastValues) => void;
 }) {
@@ -436,7 +436,7 @@ export function useRoomMessaging({
     }
     const begin = () => {
       openingQuestionRef.current = body;
-      joinRoom(seated, mode, title);
+      void joinRoom(seated, mode, title);
     };
     if (roomAbortRef.current === null) {
       begin();
