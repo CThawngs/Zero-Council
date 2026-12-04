@@ -47,8 +47,8 @@ export const RECENT_SOLO_SESSIONS_LIMIT = 5;
 
 export const SIDEBAR_SESSION_COPY: Record<'en' | 'vi', SidebarSessionCopy> = {
   en: {
-    sectionTitle: 'Recent sessions',
-    emptyText: 'No 1-on-1 sessions yet. Pick a bot above to start chatting.',
+    sectionTitle: '1-on-1 chats (secondary)',
+    emptyText: 'No 1-on-1 chats yet. Use + on an advisor only when you want a quick individual check.',
     openAction: 'Open',
     renameAction: copy.en.sidebarActionRename,
     pinAction: copy.en.sidebarActionPin,
@@ -61,8 +61,8 @@ export const SIDEBAR_SESSION_COPY: Record<'en' | 'vi', SidebarSessionCopy> = {
     showLess: 'Show less',
   },
   vi: {
-    sectionTitle: 'Phiên chat gần đây',
-    emptyText: 'Chưa có phiên chat 1-1 nào. Chọn một bot ở trên để bắt đầu.',
+    sectionTitle: 'Chat lẻ 1-1 (phụ)',
+    emptyText: 'Chưa có chat lẻ 1-1. Chỉ bấm + cạnh cố vấn khi cần hỏi riêng nhanh.',
     openAction: 'Mở',
     renameAction: copy.vi.sidebarActionRename,
     pinAction: copy.vi.sidebarActionPin,

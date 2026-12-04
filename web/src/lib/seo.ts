@@ -277,7 +277,7 @@ export function buildNoIndexMetadata({
 export function buildLlmsTxt(siteUrl: string = getSiteUrl()): string {
   const planLines = PLANS.map(
     (plan) =>
-      `- **${plan.name}**: ${plan.priceVnd === 0 ? '0 VND ($0)' : `${plan.priceVnd.toLocaleString('en-US')} VND per one-time 30-day pass (~${plan.priceUsd} reference, no auto-renewal)`} — up to ${plan.maxActiveAdvisors} active AI advisors/bots per room and ${plan.maxBots} custom bots.`
+      `- **${plan.name}**: ${plan.priceVnd === 0 ? '0 VND ($0)' : `${plan.priceVnd.toLocaleString('en-US')} VND per one-time 30-day pass (~$${plan.priceUsd} reference, no auto-renewal)`} — up to ${plan.maxActiveAdvisors} active AI advisors/bots per room and ${plan.maxBots} custom bots.`
   ).join('\n');
 
   return `# Zero Council
@@ -285,11 +285,11 @@ export function buildLlmsTxt(siteUrl: string = getSiteUrl()): string {
 > Zero Council is a bilingual (English & Tiếng Việt) multi-agent BYOK (Bring Your Own Key) AI workspace for structured decision-making and multi-bot group chat.
 
 ## Summary
-Zero Council lets individuals, founders, engineers, and product teams convene multiple AI models in one conversation instead of relying on a single LLM opinion. Users connect their own API keys with zero token markup and run structured deliberations or interactive multi-bot group chats.
+Zero Council is built first and foremost for multi-advisor AI collaboration: convene 2 to 10 specialized AI bots in one shared room so they talk, debate, and build on each other's reasoning before handing a structured synthesis back to you (with optional 1-on-1 bot chats available as a lightweight secondary helper). Users connect their own API keys with zero token markup.
 
 ## Core Capabilities
-- **Solo & Multi-Bot Group Councils**: Run 1-on-1 bot threads or combine 2 to 8 custom AI bots in one room using Independent (Panel) or Debate (Round-Robin) modes, interactive \`@mention\` and \`@all\` turn handoffs, department folders, and JSON workspace import/export.
-- **Content Render Panel, Meeting Recap & AI Conclusion**: Inspect Markdown, syntax-highlighted code, and interactive trees in the Content Panel, copy extractive Room Summaries, and generate Chair syntheses with Good / Normal / Bad scenario branches.
+- **Multi-Advisor Council Rooms (Core) & Optional 1-on-1 Helper Chats**: Convene 2 to 10 custom AI advisors in one council room using Debate (Round-Robin), Chain (Sequential Build-On), or Independent (Panel) modes, interactive \`@mention\`, \`@all\`, and \`@user\` turn handoffs, department folders, and JSON workspace import/export, plus optional 1-on-1 threads for quick individual checks.
+- **Content Render Panel, Meeting Recap & 3-Framework AI Conclusion**: Inspect Markdown, syntax-highlighted code, and interactive trees in the Content Panel, copy extractive Room Summaries, and generate Chair syntheses across Scenario Branches, Six Thinking Hats, and a live-weighted Decision Matrix.
 - **Multimodal Context & Live Web Search**: Attach links, PDF/Word/Excel/PowerPoint/text documents, images, and video frames, or toggle live web search inside the council room.
 - **Bilingual Interface**: Full 1:1 parity across English (\`en\`) and Vietnamese (\`vi\`) with Light and Dark themes.
 

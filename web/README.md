@@ -7,7 +7,7 @@ Production Next.js 16 (App Router) application powering **Zero Council** — a b
 - **Framework**: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Lucide Icons
 - **Auth & Database**: Supabase Auth (Email/Password + Google & Discord OAuth, RBAC `admin` / `user`, founder lock) + Postgres with Row-Level Security (`supabase/migrations/0001`–`0010`)
 - **BYOK Security**: Server-side `AES-256-GCM` key encryption (`ZC_PROVIDER_KEY_SECRET`), live-inference key & model verification, SSRF + DNS-rebinding guard, CSRF `Origin` enforcement, sliding-window rate limiting, and server-proxied completions (`/api/providers/chat`)
-- **Billing**: PayOS v2 one-time 30-day passes (Free `0₫`, Pro `139,000₫`, Ultra `379,000₫` — no auto-renewal), HMAC-SHA256 webhook verification, zero-dependency local VietQR SVG rendering (`src/lib/qr-svg.ts`), and single-use percentage coupons
+- **Billing**: PayOS v2 one-time 30-day passes (Free `0₫` · 3 advisors, Pro `49,000₫` / `$1.99` · 6 advisors, Ultra `99,000₫` / `$3.99` · 10 advisors — no auto-renewal), HMAC-SHA256 webhook verification, zero-dependency local VietQR SVG rendering (`src/lib/qr-svg.ts`), and single-use percentage coupons
 
 ## Quick Start
 

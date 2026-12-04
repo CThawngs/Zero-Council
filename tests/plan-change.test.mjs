@@ -36,28 +36,29 @@ test('downgrading or expiring from Pro to Free disables excess bots in account a
     { id: 'b2', createdAt: '2026-01-02T00:00:00Z' },
     { id: 'b3', createdAt: '2026-01-03T00:00:00Z' },
     { id: 'b4', createdAt: '2026-01-04T00:00:00Z' },
+    { id: 'b5', createdAt: '2026-01-05T00:00:00Z' },
   ];
 
-  // On Pro (maxBots = 6, maxActiveAdvisors = 4): all 4 bots are active in Group Chat
+  // On Pro (maxBots = 6, maxActiveAdvisors = 6): all 5 bots are active in Council Room
   const disabledPro = disabledBotIdsForPlan(bots, 'pro');
   assert.equal(disabledPro.size, 0);
   const groupPro = partitionRoomRosterByPlan(
-    ['bot:b1', 'bot:b2', 'bot:b3', 'bot:b4'],
+    ['bot:b1', 'bot:b2', 'bot:b3', 'bot:b4', 'bot:b5'],
     'pro',
     disabledPro
   );
-  assert.deepEqual(groupPro.activeIds, ['bot:b1', 'bot:b2', 'bot:b3', 'bot:b4']);
+  assert.deepEqual(groupPro.activeIds, ['bot:b1', 'bot:b2', 'bot:b3', 'bot:b4', 'bot:b5']);
   assert.deepEqual(groupPro.disabledIds, []);
 
-  // After cancelling to Free OR 1-month expiry to Free (maxBots = 2, maxActiveAdvisors = 2):
-  // b3 & b4 become disabled and silent in Group Chat!
+  // After cancelling to Free OR 1-month expiry to Free (maxBots = 3, maxActiveAdvisors = 3):
+  // b1..b3 stay active for a 3-angle council, while b4 & b5 become disabled and silent!
   const disabledFree = disabledBotIdsForPlan(bots, 'free');
-  assert.deepEqual([...disabledFree].sort(), ['b3', 'b4']);
+  assert.deepEqual([...disabledFree].sort(), ['b4', 'b5']);
   const groupFree = partitionRoomRosterByPlan(
-    ['bot:b1', 'bot:b2', 'bot:b3', 'bot:b4'],
+    ['bot:b1', 'bot:b2', 'bot:b3', 'bot:b4', 'bot:b5'],
     'free',
     disabledFree
   );
-  assert.deepEqual(groupFree.activeIds, ['bot:b1', 'bot:b2']);
-  assert.deepEqual(groupFree.disabledIds, ['bot:b3', 'bot:b4']);
+  assert.deepEqual(groupFree.activeIds, ['bot:b1', 'bot:b2', 'bot:b3']);
+  assert.deepEqual(groupFree.disabledIds, ['bot:b4', 'bot:b5']);
 });

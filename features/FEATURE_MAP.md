@@ -34,8 +34,8 @@ Truthful capability and verification inventory for **Zero Council**. Every statu
 | Capability | Status | Implementation & Verification |
 |---|---|---|
 | Custom AI bots (name, system prompt, provider, verified model, color) | ✅ Shipped | `BotWizardView.tsx`, `PersonasView.tsx`, `/api/bots` (`tests/bots-and-conversations.test.mjs`) |
-| Solo 1-on-1 multi-thread conversations | ✅ Shipped | `components/ChatRoomView.tsx` + `components/chat-room/ChatRoomHeader.tsx` thread switcher, inline rename, and persistence |
-| Group Councils (2–8 bots capped by plan: Free `2`, Pro `4`, Ultra `8`) | ✅ Shipped | `JoinRoomModal.tsx`, `lib/deliberation/plan.ts`, automatic lock/unlock on plan downgrade/upgrade (`tests/deliberation.test.mjs`) |
+| Group Councils as primary workspace (2–10 advisors capped by plan: Free `3`, Pro `6`, Ultra `10`) | ✅ Shipped | `JoinRoomModal.tsx`, `bot-settings-panel-logic.ts` (`pickLandingTarget` Council-first), automatic lock/unlock on plan downgrade/upgrade (`tests/phase1-launch-hardening.test.mjs`) |
+| Auxiliary 1-on-1 quick chats with 1-click upgrade to Council Room | ✅ Shipped | Collapsed-by-default secondary sidebar drawer + `#solo-convene-council-btn` in `ChatRoomHeader.tsx` |
 | Independent (`panel`), Debate (`round-robin`), and Chain (`chain`) deliberation modes | ✅ Shipped | `prototype/chat/engine.ts`, `ChatRoomHeader.tsx`, `JoinRoomModal.tsx`, `RoomEditor.tsx` (`tests/chat-modes.test.mjs`, `tests/v2-a2a-chain-and-mentions.test.mjs`) |
 | Structured A2A handoffs (`message_agent`), `@mention`, `@all`, `@user` awaiting-reply UX, `stop @bot`, `[SILENT]`, solo-to-council `@PeerBot` quick-start | ✅ Shipped | Structured tool-call routing + toolless fallback recovery + inline handoff badges (`tests/chat-engine.test.mjs`, `tests/group-chat-mentions.test.mjs`, `tests/v2-a2a-chain-and-mentions.test.mjs`) |
 | Real cancellation (`AbortController`), per-turn timeout (55s), live `@Bot` active-speaker badge, inline retry cards | ✅ Shipped | `useRoomMessaging.ts` + `ChatTranscriptLog.tsx` + `ChatMessageItem.tsx` (`#chat-turn-error-card`) |
@@ -62,7 +62,7 @@ Truthful capability and verification inventory for **Zero Council**. Every statu
 
 | Capability | Status | Implementation & Verification |
 |---|---|---|
-| Single source of truth pricing (`Free 0₫`, `Pro 139,000₫ / $5.99`, `Ultra 379,000₫ / $16.99`) | ✅ Shipped | `web/src/prototype/data/plans.ts` (`tests/pricing.test.mjs`) |
+| Single source of truth pricing (`Free 0₫`, `Pro 49,000₫ / $1.99`, `Ultra 99,000₫ / $3.99`) | ✅ Shipped | `web/src/prototype/data/plans.ts` (`tests/phase1-launch-hardening.test.mjs`) |
 | One-time 30-day passes (zero recurring auto-charge) + self-serve downgrade/cancel | ✅ Shipped | `POST /api/payos/create-payment`, `POST /api/plan/cancel` |
 | Local zero-dependency VietQR SVG rendering (no external QR image leak) | ✅ Shipped | `web/src/lib/qr-svg.ts` + `CheckoutQrModal.tsx` (`tests/qr-svg.test.mjs`) |
 | HMAC-SHA256 webhook verification + idempotent `PAID` order finality | ✅ Shipped | `POST /api/payos/webhook` (`web/src/lib/payos/`, `tests/payos.test.mjs`, `tests/orders.test.mjs`) |
