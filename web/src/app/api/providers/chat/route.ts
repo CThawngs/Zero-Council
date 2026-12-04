@@ -20,6 +20,7 @@ import { isBotDisabledForPlan, resolveRequestBotIds } from '@/lib/store/planLimi
 import { listProviderKeys, providerStoreErrorOf } from '@/lib/store/providerKeys';
 import { byokGenerator, completeByokText } from '@/prototype/chat/byok';
 import type { ChatTurnRequest } from '@/prototype/chat/engine';
+import { classifyProviderHttpError } from '@/prototype/chat/engine/resilience';
 
 export const maxDuration = 60;
 
@@ -180,7 +181,21 @@ export async function POST(request: Request) {
       return Response.json({ ok: false, error: 'CLIENT_ABORTED' }, { status: 499 });
     }
     const message = error instanceof Error ? error.message : 'PROVIDER_ERROR';
-    console.error(`[providers/chat] ${provider} completion failed:`, message.slice(0, 200));
-    return Response.json({ ok: false, error: 'PROVIDER_ERROR' }, { status: 502 });
+    const classified = classifyProviderHttpError(
+      message,
+      error instanceof Error && error.name === 'TimeoutError'
+    );
+    console.error(
+      `[providers/chat] ${provider} completion failed (${classified.code}${classified.upstreamStatus ? ` ${classified.upstreamStatus}` : ''}):`,
+      message.slice(0, 200)
+    );
+    return Response.json(
+      {
+        ok: false,
+        error: classified.code,
+        ...(classified.upstreamStatus ? { upstreamStatus: classified.upstreamStatus } : {}),
+      },
+      { status: classified.status }
+    );
   }
 }

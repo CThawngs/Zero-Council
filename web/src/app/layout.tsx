@@ -21,6 +21,25 @@ export const viewport: Viewport = {
   ],
 };
 
+const TAB_GUARD_SCRIPT = 
+`try{
+  if(document.documentElement.getAttribute('data-zc-authed')==='1'){
+    var p=window.location.pathname;
+    if(p==='/'||p===''){
+      var k='zc:initial-dashboard-redirect';
+      if(!sessionStorage.getItem(k)){
+        sessionStorage.setItem(k,'true');
+        document.documentElement.style.visibility='hidden';
+        window.location.replace('/dashboard');
+        window.addEventListener('pageshow',function(){document.documentElement.style.visibility=''});
+        setTimeout(function(){document.documentElement.style.visibility=''},2000)
+        }
+      }
+    }
+  }
+  catch(e){}
+`;
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -62,22 +81,18 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang={language} suppressHydrationWarning>
+    <html
+      lang={language}
+      data-zc-authed={initialAuthUser?.email ? '1' : undefined}
+      suppressHydrationWarning
+    >
       <head>
         <script
           id="zc-theme-bootstrap"
           dangerouslySetInnerHTML={{
-            __html: THEME_BOOTSTRAP_SCRIPT,
+            __html: `${THEME_BOOTSTRAP_SCRIPT};${TAB_GUARD_SCRIPT}`,
           }}
         />
-        {initialAuthUser?.email && (
-          <script
-            id="zc-tab-guard"
-            dangerouslySetInnerHTML={{
-              __html: `try{var p=window.location.pathname;if(p==='/'||p===''){var k='zc:initial-dashboard-redirect';if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'true');document.documentElement.style.visibility='hidden';window.location.replace('/dashboard');window.addEventListener('pageshow',function(){document.documentElement.style.visibility=''});setTimeout(function(){document.documentElement.style.visibility=''},2000)}}}catch(e){}`,
-            }}
-          />
-        )}
       </head>
       <body suppressHydrationWarning>
         <AppProvider initialLanguage={language} initialAuthUser={initialAuthUser}>

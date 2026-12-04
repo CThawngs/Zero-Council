@@ -707,9 +707,9 @@ export function useConversations({
     return fallback;
   };
 
-  const joinRoom = (roster: AdvisorPersona[], mode: ChatMode, title?: string) => {
+  const joinRoom = async (roster: AdvisorPersona[], mode: ChatMode, title?: string): Promise<void> => {
     if (roster.length >= 2) {
-      void createGroupChat(roster, mode, title);
+      await createGroupChat(roster, mode, title);
       return;
     }
     const capped = roster.slice(0, Math.max(1, personaCap));

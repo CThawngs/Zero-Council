@@ -650,3 +650,75 @@ test('2nd bot in panel mode gets empty handoffTargets and cannot hand off to its
     roster: ['pragmatist', 'dreamer'],
   });
 });
+
+test('classifyProviderHttpError preserves 503/502/504/429/401/timeout and surfaces provider-unavailable on 503', async () => {
+  const { classifyProviderHttpError, classifyTurnFailureReason, isTransient } = await import(
+    '../web/src/prototype/chat/engine/resilience.ts'
+  );
+  const { CHAT_UX_COPY } = await import('../web/src/prototype/chat/mentions.ts');
+  const { copy } = await import('../web/src/prototype/i18n.ts');
+
+  const c503 = classifyProviderHttpError('google 503: The model is overloaded. Please try again later.');
+  assert.deepEqual(c503, {
+    status: 503,
+    code: 'PROVIDER_UNAVAILABLE',
+    upstreamStatus: 503,
+    reason: 'provider-unavailable',
+  });
+  assert.equal(classifyTurnFailureReason('PROVIDER_UNAVAILABLE (503) [provider=google]'), 'provider-unavailable');
+  assert.equal(isTransient(new Error('PROVIDER_UNAVAILABLE (503) [provider=google]')), true);
+
+  assert.equal(classifyProviderHttpError('openai 502: Bad Gateway').code, 'PROVIDER_BAD_GATEWAY');
+  assert.equal(classifyProviderHttpError('openai 504: Gateway Timeout').reason, 'provider-unavailable');
+  assert.equal(classifyProviderHttpError('openai 429: rate limit exceeded').reason, 'rate-limit');
+  assert.equal(classifyProviderHttpError('anthropic 401: invalid_api_key').reason, 'provider-auth');
+  assert.equal(classifyProviderHttpError('Request timed out').reason, 'timeout');
+  assert.equal(classifyProviderHttpError('TypeError: Failed to fetch').reason, 'network-error');
+  assert.equal(classifyProviderHttpError('TypeError: fetch failed').code, 'NETWORK_ERROR');
+  assert.equal(isTransient(new Error('NETWORK_ERROR [provider=google]')), true);
+  assert.equal(
+    classifyProviderHttpError('anthropic 529: {"type":"overloaded_error"}').upstreamStatus,
+    529
+  );
+  assert.equal(
+    classifyProviderHttpError('custom:openai:ollama 522: Connection timed out').reason,
+    'provider-unavailable'
+  );
+  assert.equal(
+    classifyProviderHttpError('custom:openai:openrouter 402: Insufficient credits').reason,
+    'rate-limit'
+  );
+  assert.equal(
+    classifyProviderHttpError('custom:anthropic:proxy 404: Not Found').upstreamStatus,
+    404
+  );
+
+  // Verify bilingual copy keys exist and are non-empty for both EN and VI.
+  assert.ok(CHAT_UX_COPY.en.failureUnavailable.length > 0);
+  assert.ok(CHAT_UX_COPY.vi.failureUnavailable.length > 0);
+  assert.ok(CHAT_UX_COPY.en.failureNetwork.length > 0);
+  assert.ok(CHAT_UX_COPY.vi.failureNetwork.length > 0);
+  assert.ok(CHAT_UX_COPY.en.failureRateLimit.includes('429'));
+  assert.ok(CHAT_UX_COPY.vi.failureRateLimit.includes('429'));
+  assert.ok(copy.en.turnUnavailableBody.includes('{reason}'));
+  assert.ok(copy.vi.turnUnavailableBody.includes('{reason}'));
+  assert.ok(copy.en.turnNetworkFailedBody.includes('{reason}'));
+  assert.ok(copy.vi.turnNetworkFailedBody.includes('{reason}'));
+});
+
+test('runTurn records provider-unavailable and retryable turnError when proxy returns 503', async () => {
+  const { stoppedBy, failureReason, turnError } = await runTurn({
+    roster: [ROSTER[0]],
+    mode: 'solo',
+    history: [],
+    userMessage: userMsg('hello'),
+    generate: () => {
+      throw new Error('PROVIDER_UNAVAILABLE (503) [provider=google]');
+    },
+  });
+  assert.equal(stoppedBy, 'failed');
+  assert.equal(failureReason, 'provider-unavailable');
+  assert.equal(turnError?.reason, 'provider-unavailable');
+  assert.equal(turnError?.provider, 'google');
+  assert.equal(turnError?.retryable, true);
+});

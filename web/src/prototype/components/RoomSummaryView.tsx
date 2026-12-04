@@ -26,6 +26,7 @@ export const RoomSummaryView: React.FC = () => {
   const {
     currentRoom,
     personas,
+    apiKeys,
     setCurrentView,
     openFirstBotOrWizard,
     showToast,
@@ -127,7 +128,15 @@ export const RoomSummaryView: React.FC = () => {
   const conclusionErrorText = (() => {
     if (!conclusionError) return null;
     const ux = CHAT_UX_COPY[language];
-    const primaryProvider = providerLabel(roster[0]?.provider ?? 'openai');
+    const primaryProviderId = roster[0]?.provider ?? 'openai';
+    const primaryProvider = providerLabel(
+      primaryProviderId,
+      apiKeys.find((k) => k.provider === primaryProviderId)?.label
+    );
+    const statusMatch = /\b(401|402|403|404|429|500|502|503|504|520|521|522|524|529)\b/.exec(
+      conclusionError.message
+    );
+    const statusSuffix = statusMatch ? ` (${statusMatch[1]})` : '';
     switch (conclusionError.reason) {
       case 'missing-key':
         return t.turnMissingApiKeyBody
@@ -135,12 +144,19 @@ export const RoomSummaryView: React.FC = () => {
           .replace('{provider}', primaryProvider);
       case 'timeout':
         return t.conclusionFailedBody.replace('{reason}', ux.failureTimeout);
+      case 'provider-unavailable':
+        return t.conclusionFailedBody.replace(
+          '{reason}',
+          `${ux.failureUnavailable}${statusSuffix || ' (503)'}`
+        );
+      case 'network-error':
+        return t.conclusionFailedBody.replace('{reason}', ux.failureNetwork);
       case 'rate-limit':
-        return t.conclusionFailedBody.replace('{reason}', ux.failureTransient);
+        return t.conclusionFailedBody.replace('{reason}', ux.failureRateLimit);
       case 'provider-auth':
-        return t.conclusionFailedBody.replace('{reason}', ux.failureFatal);
+        return t.conclusionFailedBody.replace('{reason}', `${ux.failureAuth}${statusSuffix}`);
       default:
-        return t.conclusionFailedBody.replace('{reason}', ux.failureUnknown);
+        return t.conclusionFailedBody.replace('{reason}', `${ux.failureUnknown}${statusSuffix}`);
     }
   })();
 

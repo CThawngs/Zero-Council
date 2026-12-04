@@ -107,10 +107,11 @@ export const buildTurnFailureCard = (params: {
   isRunning: boolean;
   currentRoom: ChatRoomState | null;
   roster: AdvisorPersona[];
+  apiKeys?: { provider: string; label?: string }[];
   t: Copy;
   ux: (typeof CHAT_UX_COPY)[Language];
 }): TurnFailureCardData | null => {
-  const { isRunning, currentRoom, roster, t, ux } = params;
+  const { isRunning, currentRoom, roster, apiKeys, t, ux } = params;
   if (
     isRunning ||
     !currentRoom ||
@@ -126,13 +127,17 @@ export const buildTurnFailureCard = (params: {
   const failedPersona = currentRoom.turnError?.botId
     ? roster.find((persona) => matchPersonaId(persona, currentRoom.turnError!.botId))
     : undefined;
-  const failedProvider = providerLabel(
+  const failedProviderId =
     currentRoom.turnError?.provider ??
-      failedPersona?.provider ??
-      roster[0]?.provider ??
-      'openai'
-  );
+    failedPersona?.provider ??
+    roster[0]?.provider ??
+    'openai';
+  const customLabel = apiKeys?.find((k) => k.provider === failedProviderId)?.label;
+  const failedProvider = providerLabel(failedProviderId, customLabel);
   const botDisplayName = failedPersona?.name ?? roster[0]?.name ?? 'Bot';
+  const detail = currentRoom.turnError?.detail ?? '';
+  const statusMatch = /\b(401|402|403|404|429|500|502|503|504|520|521|522|524|529)\b/.exec(detail);
+  const statusSuffix = statusMatch ? ` (${statusMatch[1]})` : '';
   const cardTitle =
     reason === 'missing-key'
       ? t.turnMissingApiKeyTitle
@@ -144,13 +149,26 @@ export const buildTurnFailureCard = (params: {
           .replace('{bot}', botDisplayName)
           .replace('{provider}', failedProvider);
       case 'timeout':
-        return t.turnFailedBody.replace('{reason}', `${failedProvider} ? ${ux.failureTimeout}`);
+        return t.turnUnavailableBody.replace('{reason}', `${failedProvider} — ${ux.failureTimeout}`);
+      case 'provider-unavailable':
+        return t.turnUnavailableBody.replace(
+          '{reason}',
+          `${failedProvider} — ${ux.failureUnavailable}${statusSuffix || ' (503)'}`
+        );
+      case 'network-error':
+        return t.turnNetworkFailedBody.replace('{reason}', `${failedProvider} — ${ux.failureNetwork}`);
       case 'rate-limit':
-        return t.turnFailedBody.replace('{reason}', `${failedProvider} ? ${ux.failureTransient}`);
+        return t.turnFailedBody.replace('{reason}', `${failedProvider} — ${ux.failureRateLimit}`);
       case 'provider-auth':
-        return t.turnFailedBody.replace('{reason}', `${failedProvider} ? ${ux.failureFatal}`);
+        return t.turnFailedBody.replace(
+          '{reason}',
+          `${failedProvider} — ${ux.failureAuth}${statusSuffix}`
+        );
       default:
-        return t.turnFailedBody.replace('{reason}', `${failedProvider} ? ${ux.failureUnknown}`);
+        return t.turnFailedBody.replace(
+          '{reason}',
+          `${failedProvider} — ${ux.failureUnknown}${statusSuffix}`
+        );
     }
   })();
   return {

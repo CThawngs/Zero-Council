@@ -1023,6 +1023,8 @@ export const copyEn = {
   turnConnectApiKey: 'Connect API Key',
   turnFailedTitle: '{bot} could not reply',
   turnFailedBody: 'Request failed ({reason}). Check your provider key, model access, or credits, then retry.',
+  turnUnavailableBody: 'Request failed ({reason}). The AI provider is temporarily overloaded or unreachable — wait a moment and retry.',
+  turnNetworkFailedBody: 'Request failed ({reason}). Check your internet connection and retry.',
   turnRetryCta: 'Retry turn',
   turnRetrying: 'Retrying…',
   conclusionGenerating: 'Generating AI conclusion…',

@@ -2,8 +2,8 @@
  * The browser-side file reader — what actually runs when a human drops a file into the room.
  *
  * docx / pptx / xlsx are ZIPs of XML, so the fixtures are built here with a tiny zip writer
- * rather than committed as binaries. PDF is not covered: it needs `unpdf` and a real PDF, and a
- * stubbed parser would only prove the stub.
+ * rather than committed as binaries. PDF fixtures are built with a minimal PDF writer and read
+ * through `unpdf`.
  */
 
 import assert from 'node:assert/strict';
@@ -165,4 +165,44 @@ test('long text is cut and says so', async () => {
   assert.equal(r.truncated, true);
   assert.equal(r.text.length, MAX_FILE_TEXT);
   assert.equal(r.totalChars, MAX_FILE_TEXT + 500);
+});
+
+/** Minimal single-page PDF writer with one Helvetica text line. */
+const makePdf = (text) => {
+  const esc = text.replace(/[()\\]/g, '\\$&');
+  const stream = `BT /F1 12 Tf 72 720 Td (${esc}) Tj ET`;
+  const objs = [
+    '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n',
+    '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n',
+    '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n',
+    `4 0 obj << /Length ${Buffer.byteLength(stream)} >> stream\n${stream}\nendstream endobj\n`,
+    '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n',
+  ];
+  let body = '%PDF-1.4\n';
+  const offsets = [0];
+  for (const o of objs) {
+    offsets.push(Buffer.byteLength(body));
+    body += o;
+  }
+  const xrefOffset = Buffer.byteLength(body);
+  body += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i < offsets.length; i += 1) {
+    body += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  }
+  body += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+  return Buffer.from(body);
+};
+
+test('pdf: text is extracted via unpdf', async () => {
+  const r = await read('doc.pdf', makePdf('Zero Council PDF attachment verification'));
+  assert.equal(r.text, 'Zero Council PDF attachment verification');
+  assert.equal(r.truncated, false);
+});
+
+test('pdf: scanned or nearly empty PDF is refused without OCR', async () => {
+  assert.match(await reasonOf(read('scan.pdf', makePdf('Hi'))), /scan|OCR/);
+});
+
+test('pdf: damaged PDF is refused', async () => {
+  assert.match(await reasonOf(read('broken.pdf', Buffer.from('not a pdf file'))), /damaged|password-protected/);
 });

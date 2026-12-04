@@ -161,7 +161,7 @@ export interface AppContextType {
   isJoinRoomOpen: boolean;
   openJoinRoom: () => void;
   closeJoinRoom: () => void;
-  joinRoom: (roster: AdvisorPersona[], mode: ChatMode, title?: string) => void;
+  joinRoom: (roster: AdvisorPersona[], mode: ChatMode, title?: string) => Promise<void>;
   startCouncilChat: (question: string, advisors?: AdvisorPersona[], mode?: ChatMode) => void;
   wrapUpRoom: () => void;
   openRoomConclusion: (options?: { stayInRoom?: boolean } | unknown) => void;

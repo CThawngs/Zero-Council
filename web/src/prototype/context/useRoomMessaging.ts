@@ -73,7 +73,7 @@ export function useRoomMessaging({
   setConversations: React.Dispatch<React.SetStateAction<SavedConversation[]>>;
   roomAbortRef: React.MutableRefObject<AbortController | null>;
   persistRoomSnapshot: (snapshot: ChatRoom) => Promise<void>;
-  joinRoom: (roster: AdvisorPersona[], mode: ChatMode, title?: string) => void;
+  joinRoom: (roster: AdvisorPersona[], mode: ChatMode, title?: string) => Promise<void>;
   setCurrentView: (view: ViewType) => void;
   showToast: (key: ToastKey, values?: ToastValues) => void;
 }) {
@@ -170,11 +170,19 @@ export function useRoomMessaging({
                 ok?: boolean;
                 turn?: BotTurn;
                 error?: unknown;
+                upstreamStatus?: unknown;
               } | null;
               if (!response.ok || payload?.ok !== true || !payload.turn) {
                 const rawCode =
                   typeof payload?.error === 'string' ? payload.error : 'PROVIDER_ERROR';
-                throw new Error(`${rawCode} [provider=${resolvedProvider}]`);
+                const statusCode =
+                  typeof payload?.upstreamStatus === 'number'
+                    ? payload.upstreamStatus
+                    : !response.ok && (response.status >= 500 || response.status === 429)
+                      ? response.status
+                      : undefined;
+                const detail = statusCode ? `${rawCode} (${statusCode})` : rawCode;
+                throw new Error(`${detail} [provider=${resolvedProvider}]`);
               }
               return payload.turn;
             });
@@ -428,7 +436,7 @@ export function useRoomMessaging({
     }
     const begin = () => {
       openingQuestionRef.current = body;
-      joinRoom(seated, mode, title);
+      void joinRoom(seated, mode, title);
     };
     if (roomAbortRef.current === null) {
       begin();

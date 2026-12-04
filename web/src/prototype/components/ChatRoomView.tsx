@@ -224,6 +224,7 @@ export const ChatRoomView: React.FC = () => {
     isRunning,
     currentRoom,
     roster,
+    apiKeys,
     t,
     ux,
   });
